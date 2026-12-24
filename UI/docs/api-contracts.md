@@ -157,6 +157,7 @@ sequenceDiagram
 ## 6. Market Sensing Asynchronous Job Endpoints
 
 - `POST /market-sensing/jobs`
+  - **Note:** `businessObjectives`, `brands`, and `keywords` accept open-ended user-entered text lists (stored in the UI draft cache as separate arrays and sent together in this single request).
   - Request:
     ```json
     {

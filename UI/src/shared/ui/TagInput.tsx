@@ -10,24 +10,26 @@ export interface TagOption {
 
 export interface TagInputProps {
   label: string;
-  suggestions: readonly TagOption[];
+  suggestions?: readonly TagOption[];
   values: readonly string[];
   onChange: (nextValues: string[]) => void;
   allowCustom?: boolean;
   placeholder?: string;
   required?: boolean;
+  maxLength?: number;
   hint?: string | undefined;
   error?: string | undefined;
 }
 
 export function TagInput({
   label,
-  suggestions,
+  suggestions = [],
   values,
   onChange,
   allowCustom = true,
-  placeholder = "Search or enter a keyword…",
+  placeholder = "Type a value and press Enter…",
   required = false,
+  maxLength = 120,
   hint,
   error,
 }: TagInputProps) {
@@ -51,8 +53,8 @@ export function TagInput({
   const addValue = (rawValue: string): void => {
     const cleaned = rawValue.trim();
     if (!cleaned) return;
-    if (cleaned.length > 60) {
-      setLocalError("Keywords must be 60 characters or fewer.");
+    if (cleaned.length > maxLength) {
+      setLocalError(`Entries must be ${maxLength} characters or fewer.`);
       return;
     }
 
@@ -61,7 +63,7 @@ export function TagInput({
     );
 
     if (!allowCustom && !exactSuggestion) {
-      setLocalError("Please choose a keyword from the suggested list.");
+      setLocalError("Please choose an item from the suggested list.");
       return;
     }
 
@@ -93,6 +95,7 @@ export function TagInput({
               *
             </span>
           )}
+          <span className={styles.count}>({values.length} added)</span>
         </label>
         {hint && <span className={styles.hint}>{hint}</span>}
       </div>
@@ -134,7 +137,7 @@ export function TagInput({
                 type="button"
                 className={styles.removeBtn}
                 onClick={() => removeValue(value)}
-                aria-label={`Remove keyword ${value}`}
+                aria-label={`Remove ${value} from ${label}`}
               >
                 <X size={14} aria-hidden="true" />
               </button>

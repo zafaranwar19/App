@@ -72,12 +72,12 @@ export function ReviewDiscoveryPage() {
     },
     {
       title: "Business Objectives",
-      values: mapLabels(draft.businessObjectives, optionsQuery.data?.businessObjectives),
-      editHash: "#section-objectives",
+      values: draft.businessObjectives,
+      editHash: "#section-business-objectives",
     },
     {
       title: "Brands",
-      values: mapLabels(draft.brands, optionsQuery.data?.brands),
+      values: draft.brands,
       editHash: "#section-brands",
     },
     {

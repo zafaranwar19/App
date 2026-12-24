@@ -288,12 +288,15 @@ export function NewDiscoveryPage() {
                     control={control}
                     name="brands"
                     render={({ field }) => (
-                      <CheckboxGroup
-                        legend="Brands"
-                        searchable
-                        options={optionsQuery.data.brands}
-                        selectedValues={field.value}
+                      <TagInput
+                        label="Brands"
+                        suggestions={optionsQuery.data.brands}
+                        values={field.value}
                         onChange={field.onChange}
+                        allowCustom
+                        maxLength={80}
+                        placeholder="Enter a brand name and press Enter…"
+                        hint="Add custom brands to your list (Enter or Add)."
                         error={errors.brands?.message}
                       />
                     )}
@@ -328,20 +331,26 @@ export function NewDiscoveryPage() {
                   />
                 </div>
 
-                <Controller
-                  control={control}
-                  name="businessObjectives"
-                  render={({ field }) => (
-                    <CheckboxGroup
-                      legend="Business Objectives"
-                      required
-                      options={optionsQuery.data.businessObjectives}
-                      selectedValues={field.value}
-                      onChange={field.onChange}
-                      error={errors.businessObjectives?.message}
-                    />
-                  )}
-                />
+                <div id="section-business-objectives">
+                  <Controller
+                    control={control}
+                    name="businessObjectives"
+                    render={({ field }) => (
+                      <TagInput
+                        label="Business Objectives"
+                        required
+                        suggestions={optionsQuery.data.businessObjectives}
+                        values={field.value}
+                        onChange={field.onChange}
+                        allowCustom
+                        maxLength={120}
+                        placeholder="Enter a business objective and press Enter…"
+                        hint="Add one or more objectives to your list (Enter or Add)."
+                        error={errors.businessObjectives?.message}
+                      />
+                    )}
+                  />
+                </div>
 
                 <div id="section-keywords">
                   <Controller
@@ -353,12 +362,10 @@ export function NewDiscoveryPage() {
                         suggestions={optionsQuery.data.keywords}
                         values={field.value}
                         onChange={field.onChange}
-                        allowCustom={optionsQuery.data.constraints.allowCustomKeywords}
-                        hint={
-                          optionsQuery.data.constraints.allowCustomKeywords
-                            ? "Select suggested tags or type custom keywords and press Enter."
-                            : "Select from backend-approved keywords."
-                        }
+                        allowCustom
+                        maxLength={60}
+                        placeholder="Enter a keyword and press Enter…"
+                        hint="Add keywords to your list (Enter or Add)."
                         error={errors.keywords?.message}
                       />
                     )}

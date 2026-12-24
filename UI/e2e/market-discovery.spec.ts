@@ -26,10 +26,12 @@ test.describe("Dairy Store Market Discovery end-to-end journey", () => {
     await page.getByLabel(/Yogurt & Cultured/i).check();
     await page.getByLabel(/High-Protein Greek Yogurt/i).check();
     await page.getByLabel(/Last 26 Weeks/i).check();
-    await page.getByLabel(/Grow Category Share/i).check();
-    await page.getByLabel(/Nordic Spoon/i).check();
-    await page.getByLabel(/^Keywords$/i).fill("ultra-filtered");
-    await page.getByLabel(/^Keywords$/i).press("Enter");
+    await page.getByLabel(/Business Objectives/i).fill("Grow Category Share");
+    await page.getByLabel(/Business Objectives/i).press("Enter");
+    await page.getByLabel(/Brands/i).fill("Nordic Spoon");
+    await page.getByLabel(/Brands/i).press("Enter");
+    await page.getByLabel(/Keywords/i).fill("ultra-filtered");
+    await page.getByLabel(/Keywords/i).press("Enter");
     await page.getByLabel(/Point-of-Sale Scanner Feed/i).check();
 
     // Upload a valid CSV file

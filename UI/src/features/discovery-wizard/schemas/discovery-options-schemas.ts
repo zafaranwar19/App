@@ -56,7 +56,7 @@ export const discoveryDraftSchema = z.object({
   subCategories: z.array(z.string()),
   storeNetworks: z.array(z.string()).min(1, "Select at least one store network."),
   timeFrames: z.array(z.string()).min(1, "Select at least one time frame."),
-  businessObjectives: z.array(z.string()).min(1, "Select at least one business objective."),
+  businessObjectives: z.array(z.string()).min(1, "Add at least one business objective."),
   brands: z.array(z.string()),
   keywords: z.array(z.string()),
   dataSources: z.array(z.string()).min(1, "Select at least one data source."),
