@@ -42,8 +42,8 @@
 
 .input {
   flex: 1;
-  max-width: 460px;
-  height: 38px;
+  max-width: 294px;
+  height: 22px;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
@@ -59,8 +59,8 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: var(--color-primary-50);
   border: 1px solid var(--color-primary-200);
@@ -95,8 +95,8 @@
 .suggestionBtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: 3px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   border: 1px dashed var(--color-border-strong);
   background: var(--color-bg-surface-subtle);

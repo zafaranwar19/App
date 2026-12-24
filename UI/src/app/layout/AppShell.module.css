@@ -49,8 +49,8 @@
 }
 
 .logoBox {
-  width: 34px;
-  height: 34px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--radius-md);
   background: var(--color-primary-600);
   color: var(--color-text-inverse);
@@ -67,7 +67,7 @@
 }
 
 .navLink {
-  padding: 6px 12px;
+  padding: 3px 7px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: 500;

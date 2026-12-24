@@ -7,7 +7,7 @@
 .dropzone {
   border: 2px dashed var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-6);
+  padding: var(--space-6) var(--space-5);
   text-align: center;
   background: var(--color-bg-surface-subtle);
   cursor: pointer;
@@ -29,8 +29,8 @@
 }
 
 .iconCircle {
-  width: 44px;
-  height: 44px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
   background: var(--color-primary-100);
   color: var(--color-primary-700);

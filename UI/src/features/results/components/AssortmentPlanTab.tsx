@@ -93,7 +93,7 @@ export default function AssortmentPlanTab({ discoveryId }: { discoveryId: string
         <CardHeader title="Projected Annual Impact by SKU" subtitle="Estimated revenue impact (USD)" />
         <CardBody>
           <div className={styles.chartBox}>
-            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={160}>
               <BarChart data={data.recommendations}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
                 <XAxis dataKey="skuCode" />

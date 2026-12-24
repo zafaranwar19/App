@@ -93,7 +93,7 @@ export default function TrendsTab({ discoveryId }: { discoveryId: string }) {
           <CardHeader title="Weekly Revenue Time Series" subtitle="Category performance over time (USD)" />
           <CardBody>
             <div className={styles.chartBox}>
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={160}>
                 <LineChart data={data.timeSeries}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
                   <XAxis dataKey="period" />
@@ -114,7 +114,7 @@ export default function TrendsTab({ discoveryId }: { discoveryId: string }) {
           <CardHeader title="Brand Growth vs Margin" subtitle="Percentage comparison across active brands" />
           <CardBody>
             <div className={styles.chartBox}>
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={160}>
                 <BarChart data={data.brandComparisons}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
                   <XAxis dataKey="brand" tick={{ fontSize: 11 }} />
