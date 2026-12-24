@@ -44,6 +44,12 @@ export function AppShell() {
               >
                 New Discovery
               </NavLink>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => cn(styles.navLink, isActive && styles.navLinkActive)}
+              >
+                Admin
+              </NavLink>
             </nav>
           </div>
 

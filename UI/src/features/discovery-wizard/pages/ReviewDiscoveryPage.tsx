@@ -1,9 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Edit3, FileSpreadsheet, Radar } from "lucide-react";
+import { ArrowLeft, Edit3, Radar } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getUserErrorMessage, isApiError } from "../../../infrastructure/api/api-error";
-import { formatFileSize } from "../../../shared/lib/format";
 import { Button, Card, CardBody, ErrorAlert, useToast } from "../../../shared/ui";
 import { discoveryKeys } from "../../discoveries";
 import { submitMarketSensingJob } from "../../market-sensing";
@@ -232,38 +231,6 @@ export function ReviewDiscoveryPage() {
             )}
           </section>
         ))}
-
-        <section className={`${styles.reviewItem} ${styles.reviewItemFull}`}>
-          <div className={styles.itemHeader}>
-            <h3 className={styles.itemTitle}>Uploaded Files ({draft.files.length})</h3>
-            <Link
-              to="/discoveries/new#section-files"
-              className={styles.editLink}
-              aria-label="Edit Uploaded Files"
-            >
-              <Edit3 size={13} aria-hidden="true" />
-              <span>Edit</span>
-            </Link>
-          </div>
-
-          {draft.files.length === 0 ? (
-            <p className={styles.none}>No supporting files attached</p>
-          ) : (
-            <ul className={styles.fileList}>
-              {draft.files.map((file) => (
-                <li key={file.fileId} className={styles.fileRow}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 600 }}>
-                    <FileSpreadsheet size={16} aria-hidden="true" color="var(--color-accent-600)" />
-                    {file.fileName}
-                  </span>
-                  <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text-muted)" }}>
-                    {formatFileSize(file.sizeBytes)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
 
       <div className={styles.submitBar}>

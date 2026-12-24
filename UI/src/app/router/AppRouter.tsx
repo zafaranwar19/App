@@ -32,6 +32,11 @@ const ResultsPage = lazy(() =>
     default: m.ResultsPage,
   })),
 );
+const AdminPage = lazy(() =>
+  import("../../features/admin/pages/AdminPage").then((m) => ({
+    default: m.AdminPage,
+  })),
+);
 
 function RouteFallback() {
   return (
@@ -97,6 +102,14 @@ export function AppRoutes() {
             element={
               <Suspense fallback={<RouteFallback />}>
                 <ResultsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <AdminPage />
               </Suspense>
             }
           />

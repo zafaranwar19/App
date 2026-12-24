@@ -15,7 +15,6 @@ import {
   Spinner,
   TagInput,
 } from "../../../shared/ui";
-import { FileUploadField } from "../components/FileUploadField";
 import { WorkflowStepper } from "../components/WorkflowStepper";
 import { useDiscoveryDraft } from "../context/DiscoveryDraftProvider";
 import { CANONICAL_TIME_FRAMES, pruneInvalidSubCategories } from "../domain/discovery-rules";
@@ -26,8 +25,7 @@ import styles from "./NewDiscoveryPage.module.css";
 export function NewDiscoveryPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { draft, updateDraft, addUploadedFile, removeUploadedFile, resetDraft } =
-    useDiscoveryDraft();
+  const { draft, updateDraft, resetDraft } = useDiscoveryDraft();
   const optionsQuery = useDiscoveryOptions();
 
   const {
@@ -35,7 +33,6 @@ export function NewDiscoveryPage() {
     register,
     handleSubmit,
     setValue,
-    getValues,
     formState: { errors },
   } = useForm<DiscoveryDraft>({
     resolver: zodResolver(discoveryDraftSchema),
@@ -64,11 +61,6 @@ export function NewDiscoveryPage() {
     };
     updateDraft(merged);
   }, [watchedAll, draft.files, updateDraft]);
-
-  // Keep form's files list synchronized with draft provider
-  useEffect(() => {
-    setValue("files", draft.files);
-  }, [draft.files, setValue]);
 
   // Scroll smoothly to requested section when navigating back from Review -> Edit
   useEffect(() => {
@@ -125,8 +117,8 @@ export function NewDiscoveryPage() {
       <div className={styles.header}>
         <h1 className={styles.title}>New Market Discovery</h1>
         <p className={styles.subtitle}>
-          Configure scope, dairy categories, store networks, data sources, and optional supporting
-          files before reviewing your market-sensing request.
+          Configure scope, dairy categories, store networks, objectives, brands, keywords, and data
+          sources before reviewing your market-sensing request.
         </p>
       </div>
 
@@ -389,33 +381,6 @@ export function NewDiscoveryPage() {
                   />
                 </div>
               </div>
-            </CardBody>
-          </Card>
-
-          {/* Section 4: Supporting Files */}
-          <Card id="section-files">
-            <CardHeader
-              title="4. Supporting File Uploads"
-              subtitle="Optional external datasets (.xlsx, .json, .csv) to enrich market sensing."
-            />
-            <CardBody>
-              <FileUploadField
-                files={draft.files}
-                allowedExtensions={optionsQuery.data.constraints.allowedExtensions}
-                maxFileSizeBytes={optionsQuery.data.constraints.maxFileSizeBytes}
-                maxFiles={optionsQuery.data.constraints.maxFiles}
-                onFileUploaded={(file) => {
-                  addUploadedFile(file);
-                  setValue("files", [...getValues("files"), file]);
-                }}
-                onFileRemoved={(fileId) => {
-                  removeUploadedFile(fileId);
-                  setValue(
-                    "files",
-                    getValues("files").filter((f) => f.fileId !== fileId),
-                  );
-                }}
-              />
             </CardBody>
           </Card>
 

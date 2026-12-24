@@ -179,6 +179,80 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
+  // Admin uploads (SKU_MASTER, DATA_SOURCES, SIGNAL_SOURCE_MAPPINGS, USE_CASE_SIGNAL_MAPPINGS)
+  http.post(`${BASE}/admin/uploads/:uploadType`, async ({ request, params }) => {
+    const uploadType = String(params.uploadType);
+    const allowedTypes = new Set([
+      "SKU_MASTER",
+      "DATA_SOURCES",
+      "SIGNAL_SOURCE_MAPPINGS",
+      "USE_CASE_SIGNAL_MAPPINGS",
+    ]);
+    if (!allowedTypes.has(uploadType)) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: `Unknown admin upload type: ${uploadType}` },
+        { status: 400 },
+      );
+    }
+
+    const formData = await request.formData();
+    const file = formData.get("file");
+
+    if (!(file instanceof File)) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "No file was provided." },
+        { status: 400 },
+      );
+    }
+
+    const lowerName = file.name.toLowerCase();
+    const allowed = [".xlsx", ".json", ".csv"];
+    if (!allowed.some((ext) => lowerName.endsWith(ext))) {
+      return HttpResponse.json(
+        {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "Unsupported file format. Upload .xlsx, .json, or .csv files only.",
+        },
+        { status: 415 },
+      );
+    }
+
+    // For binary .xlsx in mock mode, return representative sample rows so preview works immediately
+    const isBinaryExcel = lowerName.endsWith(".xlsx");
+    const sampleMappings =
+      uploadType === "SIGNAL_SOURCE_MAPPINGS" && isBinaryExcel
+        ? [
+            { siNo: 1, signalName: "High-Protein Demand Surge", dataSourceName: "POS Scanner Feed", dataUploaded: false },
+            { siNo: 2, signalName: "Weekend Stockout Alert", dataSourceName: "Cold-Chain Inventory", dataUploaded: false },
+            { siNo: 3, signalName: "Lactose-Free Shift", dataSourceName: "Loyalty Basket Analytics", dataUploaded: false },
+            { siNo: 4, signalName: "Price Elasticity Spike", dataSourceName: "Competitive Price Tracker", dataUploaded: false },
+          ]
+        : undefined;
+
+    const sampleSources =
+      uploadType === "DATA_SOURCES" && isBinaryExcel
+        ? ["POS Scanner Feed", "Cold-Chain Inventory"]
+        : undefined;
+
+    return HttpResponse.json(
+      {
+        fileId: `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
+        uploadType,
+        fileName: file.name,
+        sizeBytes: file.size,
+        contentType: file.type || "application/octet-stream",
+        uploadedAt: new Date().toISOString(),
+        ...(sampleMappings ? { recordCount: sampleMappings.length, signalSourceMappings: sampleMappings } : {}),
+        ...(sampleSources ? { dataSourceNames: sampleSources } : {}),
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.delete(`${BASE}/admin/uploads/:uploadType/:fileId`, () => {
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   // Market sensing job submission (202 Accepted)
   http.post(`${BASE}/market-sensing/jobs`, async ({ request }) => {
     const body = (await request.json()) as {

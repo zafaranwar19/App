@@ -34,19 +34,10 @@ test.describe("Dairy Store Market Discovery end-to-end journey", () => {
     await page.getByLabel(/Keywords/i).press("Enter");
     await page.getByLabel(/Point-of-Sale Scanner Feed/i).check();
 
-    // Upload a valid CSV file
-    await page.getByTestId("discovery-file-input").setInputFiles({
-      name: "store-pos-sample.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("sku,units\nSKU-1,120\n"),
-    });
-    await expect(page.getByText("store-pos-sample.csv")).toBeVisible();
-
     // 5. Review selections
     await page.getByRole("button", { name: /^Review$/i }).click();
     await expect(page).toHaveURL(/\/discoveries\/new\/review/);
     await expect(page.getByText("E2E Q1 Protein Dairy Launch")).toBeVisible();
-    await expect(page.getByText("store-pos-sample.csv")).toBeVisible();
 
     // 6. Submit Sense the Market -> async job tracking -> auto-navigate to Results
     await page.getByRole("button", { name: /SENSE THE MARKET/i }).click();

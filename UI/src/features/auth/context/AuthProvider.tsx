@@ -116,6 +116,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSessionExpiredNotice(false);
       try {
         sessionStorage.removeItem("dairy-discovery-draft-v1");
+        sessionStorage.removeItem("dairy-admin-cache-v1");
       } catch {
         // Ignore storage access errors
       }

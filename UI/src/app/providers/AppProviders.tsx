@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
+import { AdminCacheProvider } from "../../features/admin";
 import { AuthProvider } from "../../features/auth";
 import { DiscoveryDraftProvider } from "../../features/discovery-wizard";
 import { isApiError } from "../../infrastructure/api/api-error";
@@ -35,7 +36,9 @@ export function AppProviders({
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <AuthProvider>
-            <DiscoveryDraftProvider>{children}</DiscoveryDraftProvider>
+            <DiscoveryDraftProvider>
+              <AdminCacheProvider>{children}</AdminCacheProvider>
+            </DiscoveryDraftProvider>
           </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>

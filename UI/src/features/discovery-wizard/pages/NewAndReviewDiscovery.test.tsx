@@ -47,6 +47,8 @@ describe("NewDiscoveryPage & ReviewDiscoveryPage workflow", () => {
 
     // Wait for async options from MSW backend
     const nameInput = await screen.findByLabelText(/discovery name/i);
+    // File uploads were moved to the dedicated /admin screen
+    expect(screen.queryByTestId("discovery-file-input")).not.toBeInTheDocument();
     await user.type(nameInput, "Q1 Yogurt Innovation Test");
 
     // Markets
