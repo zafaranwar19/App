@@ -8,6 +8,7 @@ import {
   type PropsWithChildren,
 } from "react";
 import { isDataSourceUploaded } from "../domain/parse-mappings";
+import { removeCachedFileFromBrowser } from "../infrastructure/admin-browser-cache";
 import {
   EMPTY_ADMIN_CACHE,
   adminCacheSchema,
@@ -15,6 +16,7 @@ import {
   type AdminUploadedFile,
   type AdminUploadType,
   type SignalSourceMapping,
+  type StoreRecord,
 } from "../schemas/admin-schemas";
 
 export const ADMIN_CACHE_STORAGE_KEY = "dairy-admin-cache-v1";
@@ -31,15 +33,68 @@ function loadAdminCache(): AdminCacheState {
   }
 }
 
-function mergeMappingsWithDataSources(
-  mappings: readonly SignalSourceMapping[],
-  uploadedDataSourceNames: readonly string[],
-): SignalSourceMapping[] {
-  return mappings.map((row, index) => ({
-    ...row,
-    siNo: row.siNo || index + 1,
-    dataUploaded: row.dataUploaded || isDataSourceUploaded(row.dataSourceName, uploadedDataSourceNames),
-  }));
+function recomputeDerivedState(
+  nextFiles: AdminCacheState["files"],
+  previousSelectedStoreNumbers: readonly string[],
+): AdminCacheState {
+  const storeMap = new Map<string, StoreRecord>();
+  for (const storeFile of nextFiles.STORE_LIST) {
+    for (const store of storeFile.stores ?? []) {
+      const key = store.storeNumber.trim().toLowerCase();
+      if (key && !storeMap.has(key)) {
+        storeMap.set(key, store);
+      }
+    }
+  }
+  const stores = Array.from(storeMap.values());
+  const validStoreNumbers = new Set(stores.map((s) => s.storeNumber));
+  const selectedStoreNumbers = previousSelectedStoreNumbers.filter((num) =>
+    validStoreNumbers.has(num),
+  );
+
+  const sourceSet = new Map<string, string>();
+  for (const dsFile of nextFiles.DATA_SOURCES) {
+    for (const name of dsFile.dataSourceNames ?? []) {
+      const key = name.trim().toLowerCase();
+      if (key && !sourceSet.has(key)) sourceSet.set(key, name.trim());
+    }
+  }
+  const uploadedDataSourceNames = Array.from(sourceSet.values());
+
+  const signalSourceMappings: SignalSourceMapping[] = [];
+  for (const mapFile of nextFiles.SIGNAL_SOURCE_MAPPINGS) {
+    for (const row of mapFile.signalSourceMappings ?? []) {
+      const matchedStore = row.storeNumber
+        ? storeMap.get(row.storeNumber.trim().toLowerCase())
+        : undefined;
+      signalSourceMappings.push({
+        ...row,
+        siNo: signalSourceMappings.length + 1,
+        ...(row.storeName || matchedStore?.storeName
+          ? { storeName: row.storeName ?? matchedStore?.storeName }
+          : {}),
+        ...(row.storeMarketNetwork || matchedStore?.storeMarketNetwork
+          ? { storeMarketNetwork: row.storeMarketNetwork ?? matchedStore?.storeMarketNetwork }
+          : {}),
+        dataUploaded:
+          row.dataUploaded || isDataSourceUploaded(row.dataSourceName, uploadedDataSourceNames),
+      });
+    }
+  }
+
+  return {
+    files: nextFiles,
+    stores,
+    selectedStoreNumbers,
+    signalSourceMappings,
+    uploadedDataSourceNames,
+  };
+}
+
+export interface AddUploadedFileExtras {
+  stores?: readonly StoreRecord[] | undefined;
+  mappings?: readonly SignalSourceMapping[] | undefined;
+  dataSourceNames?: readonly string[] | undefined;
 }
 
 interface AdminCacheContextValue {
@@ -47,11 +102,10 @@ interface AdminCacheContextValue {
   addUploadedFile: (
     uploadType: AdminUploadType,
     file: AdminUploadedFile,
-    parsedMappings?: readonly SignalSourceMapping[],
-    parsedDataSourceNames?: readonly string[],
+    extras?: AddUploadedFileExtras,
   ) => void;
   removeUploadedFile: (uploadType: AdminUploadType, fileId: string) => void;
-  clearMappingsCache: () => void;
+  setSelectedStoreNumbers: (storeNumbers: string[]) => void;
 }
 
 const AdminCacheContext = createContext<AdminCacheContextValue | null>(null);
@@ -71,17 +125,17 @@ export function AdminCacheProvider({ children }: PropsWithChildren) {
     (
       uploadType: AdminUploadType,
       file: AdminUploadedFile,
-      parsedMappings?: readonly SignalSourceMapping[],
-      parsedDataSourceNames?: readonly string[],
+      extras?: AddUploadedFileExtras,
     ) => {
       setCache((current) => {
         const enrichedFile: AdminUploadedFile = {
           ...file,
-          ...(parsedMappings && parsedMappings.length > 0
-            ? { signalSourceMappings: [...parsedMappings] }
+          ...(extras?.stores && extras.stores.length > 0 ? { stores: [...extras.stores] } : {}),
+          ...(extras?.mappings && extras.mappings.length > 0
+            ? { signalSourceMappings: [...extras.mappings] }
             : {}),
-          ...(parsedDataSourceNames && parsedDataSourceNames.length > 0
-            ? { dataSourceNames: [...parsedDataSourceNames] }
+          ...(extras?.dataSourceNames && extras.dataSourceNames.length > 0
+            ? { dataSourceNames: [...extras.dataSourceNames] }
             : {}),
         };
 
@@ -93,81 +147,27 @@ export function AdminCacheProvider({ children }: PropsWithChildren) {
             : [...existingList, enrichedFile],
         };
 
-        // Recompute uploaded DataSource names from all cached DATA_SOURCES files
-        const sourceSet = new Map<string, string>();
-        for (const dsFile of nextFiles.DATA_SOURCES) {
-          for (const name of dsFile.dataSourceNames ?? []) {
-            const key = name.trim().toLowerCase();
-            if (key && !sourceSet.has(key)) sourceSet.set(key, name.trim());
-          }
-        }
-        const nextDataSourceNames = Array.from(sourceSet.values());
-
-        // Recompute Signal -> DataSource mappings from all cached SIGNAL_SOURCE_MAPPINGS files
-        const combinedMappings: SignalSourceMapping[] = [];
-        for (const mapFile of nextFiles.SIGNAL_SOURCE_MAPPINGS) {
-          for (const row of mapFile.signalSourceMappings ?? []) {
-            combinedMappings.push({
-              ...row,
-              siNo: combinedMappings.length + 1,
-            });
-          }
-        }
-
-        const nextMappings = mergeMappingsWithDataSources(combinedMappings, nextDataSourceNames);
-
-        return {
-          files: nextFiles,
-          signalSourceMappings: nextMappings,
-          uploadedDataSourceNames: nextDataSourceNames,
-        };
+        return recomputeDerivedState(nextFiles, current.selectedStoreNumbers);
       });
     },
     [],
   );
 
   const removeUploadedFile = useCallback((uploadType: AdminUploadType, fileId: string) => {
+    void removeCachedFileFromBrowser(fileId);
     setCache((current) => {
       const nextFiles = {
         ...current.files,
         [uploadType]: current.files[uploadType].filter((item) => item.fileId !== fileId),
       };
-
-      const sourceSet = new Map<string, string>();
-      for (const dsFile of nextFiles.DATA_SOURCES) {
-        for (const name of dsFile.dataSourceNames ?? []) {
-          const key = name.trim().toLowerCase();
-          if (key && !sourceSet.has(key)) sourceSet.set(key, name.trim());
-        }
-      }
-      const nextDataSourceNames = Array.from(sourceSet.values());
-
-      const combinedMappings: SignalSourceMapping[] = [];
-      for (const mapFile of nextFiles.SIGNAL_SOURCE_MAPPINGS) {
-        for (const row of mapFile.signalSourceMappings ?? []) {
-          combinedMappings.push({
-            ...row,
-            siNo: combinedMappings.length + 1,
-          });
-        }
-      }
-
-      return {
-        files: nextFiles,
-        signalSourceMappings: mergeMappingsWithDataSources(combinedMappings, nextDataSourceNames),
-        uploadedDataSourceNames: nextDataSourceNames,
-      };
+      return recomputeDerivedState(nextFiles, current.selectedStoreNumbers);
     });
   }, []);
 
-  const clearMappingsCache = useCallback(() => {
+  const setSelectedStoreNumbers = useCallback((storeNumbers: string[]) => {
     setCache((current) => ({
       ...current,
-      files: {
-        ...current.files,
-        SIGNAL_SOURCE_MAPPINGS: [],
-      },
-      signalSourceMappings: [],
+      selectedStoreNumbers: storeNumbers,
     }));
   }, []);
 
@@ -176,9 +176,9 @@ export function AdminCacheProvider({ children }: PropsWithChildren) {
       cache,
       addUploadedFile,
       removeUploadedFile,
-      clearMappingsCache,
+      setSelectedStoreNumbers,
     }),
-    [cache, addUploadedFile, removeUploadedFile, clearMappingsCache],
+    [cache, addUploadedFile, removeUploadedFile, setSelectedStoreNumbers],
   );
 
   return <AdminCacheContext.Provider value={value}>{children}</AdminCacheContext.Provider>;

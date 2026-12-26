@@ -1,4 +1,9 @@
 import { apiRequest, apiUploadFile } from "../../../infrastructure/api/api-client";
+import { createInvalidResponseError } from "../../../infrastructure/api/api-error";
+import {
+  streamUploadFile,
+  type StreamUploadProgress,
+} from "../../../infrastructure/api/stream-upload";
 import {
   adminUploadedFileSchema,
   type AdminUploadedFile,
@@ -16,6 +21,30 @@ export function uploadAdminFile(
     schema: adminUploadedFileSchema,
     onProgress,
     signal,
+  });
+}
+
+export function streamUploadStoreListFile(
+  file: File,
+  onProgress?: (progress: StreamUploadProgress) => void,
+  signal?: AbortSignal,
+): Promise<{ result: AdminUploadedFile; checksumSha256: string; totalChunks: number }> {
+  return streamUploadFile<AdminUploadedFile>({
+    file,
+    initPath: "/admin/store-list/stream/init",
+    chunkPath: (uploadId, chunkIndex) =>
+      `/admin/store-list/stream/${encodeURIComponent(uploadId)}/chunks/${chunkIndex}`,
+    completePath: (uploadId) =>
+      `/admin/store-list/stream/${encodeURIComponent(uploadId)}/complete`,
+    onProgress,
+    signal,
+    parseComplete: (raw) => {
+      const parsed = adminUploadedFileSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw createInvalidResponseError();
+      }
+      return parsed.data;
+    },
   });
 }
 

@@ -179,10 +179,73 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  // Admin uploads (SKU_MASTER, DATA_SOURCES, SIGNAL_SOURCE_MAPPINGS, USE_CASE_SIGNAL_MAPPINGS)
+  // Admin chunked streaming upload endpoints for Store List (PoC mock)
+  http.post(`${BASE}/admin/store-list/stream/init`, async ({ request }) => {
+    const body = (await request.json()) as { fileName?: string; totalChunks?: number };
+    const uploadId = `STR-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+    return HttpResponse.json(
+      {
+        uploadId,
+        fileName: body.fileName ?? "stores.csv",
+        totalChunks: body.totalChunks ?? 1,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.put(`${BASE}/admin/store-list/stream/:uploadId/chunks/:chunkIndex`, ({ params }) => {
+    return HttpResponse.json({
+      uploadId: String(params.uploadId),
+      chunkIndex: Number(params.chunkIndex),
+      received: true,
+    });
+  }),
+
+  http.post(`${BASE}/admin/store-list/stream/:uploadId/complete`, async ({ request }) => {
+    const body = (await request.json()) as {
+      uploadId?: string;
+      fileName?: string;
+      sizeBytes?: number;
+      contentType?: string;
+      totalChunks?: number;
+      checksumSha256?: string;
+    };
+    const fileName = body.fileName ?? "stores.csv";
+    const lowerName = fileName.toLowerCase();
+    const isBinaryExcel = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
+
+    const sampleStores = isBinaryExcel
+      ? [
+          { storeNumber: "STR-101", storeName: "Boston Flagship Dairy", storeMarketNetwork: "Northeast Urban" },
+          { storeNumber: "STR-102", storeName: "Cambridge Fresh Market", storeMarketNetwork: "Northeast Urban" },
+          { storeNumber: "STR-205", storeName: "Chicago Loop Creamery", storeMarketNetwork: "Midwest Suburban" },
+          { storeNumber: "STR-312", storeName: "Austin Central Grocery", storeMarketNetwork: "Southwest Express" },
+        ]
+      : undefined;
+
+    return HttpResponse.json(
+      {
+        fileId: `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
+        uploadType: "STORE_LIST",
+        fileName,
+        sizeBytes: body.sizeBytes ?? 0,
+        contentType: body.contentType || "application/octet-stream",
+        uploadedAt: new Date().toISOString(),
+        totalChunks: body.totalChunks ?? 1,
+        ...(body.checksumSha256 && body.checksumSha256 !== "unavailable"
+          ? { checksumSha256: body.checksumSha256 }
+          : {}),
+        ...(sampleStores ? { recordCount: sampleStores.length, stores: sampleStores } : {}),
+      },
+      { status: 201 },
+    );
+  }),
+
+  // Admin uploads (STORE_LIST, SKU_MASTER, DATA_SOURCES, SIGNAL_SOURCE_MAPPINGS, USE_CASE_SIGNAL_MAPPINGS)
   http.post(`${BASE}/admin/uploads/:uploadType`, async ({ request, params }) => {
     const uploadType = String(params.uploadType);
     const allowedTypes = new Set([
+      "STORE_LIST",
       "SKU_MASTER",
       "DATA_SOURCES",
       "SIGNAL_SOURCE_MAPPINGS",
@@ -206,32 +269,66 @@ export const handlers = [
     }
 
     const lowerName = file.name.toLowerCase();
-    const allowed = [".xlsx", ".json", ".csv"];
+    const allowed = [".xlsx", ".xls", ".json", ".csv"];
     if (!allowed.some((ext) => lowerName.endsWith(ext))) {
       return HttpResponse.json(
         {
           code: "UNSUPPORTED_MEDIA_TYPE",
-          message: "Unsupported file format. Upload .xlsx, .json, or .csv files only.",
+          message: "Unsupported file format. Upload .xlsx, .xls, or .csv files only.",
         },
         { status: 415 },
       );
     }
 
-    // For binary .xlsx in mock mode, return representative sample rows so preview works immediately
-    const isBinaryExcel = lowerName.endsWith(".xlsx");
+    const isBinaryExcel = lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls");
     const sampleMappings =
       uploadType === "SIGNAL_SOURCE_MAPPINGS" && isBinaryExcel
         ? [
-            { siNo: 1, signalName: "High-Protein Demand Surge", dataSourceName: "POS Scanner Feed", dataUploaded: false },
-            { siNo: 2, signalName: "Weekend Stockout Alert", dataSourceName: "Cold-Chain Inventory", dataUploaded: false },
-            { siNo: 3, signalName: "Lactose-Free Shift", dataSourceName: "Loyalty Basket Analytics", dataUploaded: false },
-            { siNo: 4, signalName: "Price Elasticity Spike", dataSourceName: "Competitive Price Tracker", dataUploaded: false },
+            {
+              siNo: 1,
+              storeNumber: "STR-101",
+              storeName: "Boston Flagship Dairy",
+              storeMarketNetwork: "Northeast Urban",
+              signalName: "High-Protein Demand Surge",
+              dataSourceName: "Instagram Graph API",
+              dataUploaded: false,
+            },
+            {
+              siNo: 2,
+              storeNumber: "STR-102",
+              storeName: "Cambridge Fresh Market",
+              storeMarketNetwork: "Northeast Urban",
+              signalName: "Viral Dairy Recipe Trend",
+              dataSourceName: "TikTok Graph API",
+              dataUploaded: false,
+            },
+            {
+              siNo: 3,
+              storeNumber: "STR-205",
+              storeName: "Chicago Loop Creamery",
+              storeMarketNetwork: "Midwest Suburban",
+              signalName: "Local Review Sentiment Drop",
+              dataSourceName: "Yelp Graph API",
+              dataUploaded: false,
+            },
+            {
+              siNo: 4,
+              signalName: "Emerging Category Synthesis",
+              dataSourceName: "Gemini Graph API",
+              dataUploaded: false,
+            },
+            {
+              siNo: 5,
+              signalName: "Store Footfall & Search Pulse",
+              dataSourceName: "Google Graph API",
+              dataUploaded: false,
+            },
           ]
         : undefined;
 
     const sampleSources =
       uploadType === "DATA_SOURCES" && isBinaryExcel
-        ? ["POS Scanner Feed", "Cold-Chain Inventory"]
+        ? ["Instagram Graph API", "Google Graph API"]
         : undefined;
 
     return HttpResponse.json(
@@ -242,7 +339,9 @@ export const handlers = [
         sizeBytes: file.size,
         contentType: file.type || "application/octet-stream",
         uploadedAt: new Date().toISOString(),
-        ...(sampleMappings ? { recordCount: sampleMappings.length, signalSourceMappings: sampleMappings } : {}),
+        ...(sampleMappings
+          ? { recordCount: sampleMappings.length, signalSourceMappings: sampleMappings }
+          : {}),
         ...(sampleSources ? { dataSourceNames: sampleSources } : {}),
       },
       { status: 201 },

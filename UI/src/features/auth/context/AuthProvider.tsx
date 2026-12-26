@@ -13,6 +13,7 @@ import {
   setCsrfToken,
 } from "../../../infrastructure/api/api-client";
 import { isApiError } from "../../../infrastructure/api/api-error";
+import { clearAllCachedFilesFromBrowser } from "../../admin/infrastructure/admin-browser-cache";
 import { getSessionRequest, loginRequest, logoutRequest } from "../api/auth-api";
 import type { LoginCredentials, SessionResponse, UserProfile } from "../schemas/auth-schemas";
 
@@ -117,6 +118,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       try {
         sessionStorage.removeItem("dairy-discovery-draft-v1");
         sessionStorage.removeItem("dairy-admin-cache-v1");
+        void clearAllCachedFilesFromBrowser();
       } catch {
         // Ignore storage access errors
       }

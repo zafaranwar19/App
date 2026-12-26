@@ -1,44 +1,48 @@
-import { FileSpreadsheet, Trash2, UploadCloud } from "lucide-react";
+import { FileSpreadsheet, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
 import { getUserErrorMessage } from "../../../infrastructure/api/api-error";
 import { cn } from "../../../shared/lib/cn";
 import { formatFileSize } from "../../../shared/lib/format";
 import { Badge, ErrorAlert } from "../../../shared/ui";
 import { validateUploadFile } from "../../discovery-wizard";
-import { deleteAdminFile, uploadAdminFile } from "../api/admin-api";
+import {
+  deleteAdminFile,
+  streamUploadStoreListFile,
+  uploadAdminFile,
+} from "../api/admin-api";
+import type { AddUploadedFileExtras } from "../context/AdminCacheProvider";
 import {
   parseDataSourceNamesText,
   parseSignalSourceMappingsText,
+  parseStoreListText,
   readFileTextSafely,
 } from "../domain/parse-mappings";
-import type {
-  AdminUploadedFile,
-  AdminUploadType,
-  SignalSourceMapping,
-} from "../schemas/admin-schemas";
+import { cacheUploadedFileInBrowser } from "../infrastructure/admin-browser-cache";
+import type { AdminUploadedFile, AdminUploadType } from "../schemas/admin-schemas";
 import styles from "./AdminUploadCard.module.css";
 
-const ALLOWED_EXTENSIONS = [".xlsx", ".json", ".csv"] as const;
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
-const MAX_FILES = 10;
+const DEFAULT_EXTENSIONS = [".xlsx", ".xls", ".csv"] as const;
+const DEFAULT_MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
+const DEFAULT_MAX_FILES = 100;
 
 interface UploadingItem {
   tempId: string;
   fileName: string;
   progress: number;
+  detailText: string;
 }
 
 export interface AdminUploadCardProps {
-  stepNumber: number;
+  stepNumber?: number;
   uploadType: AdminUploadType;
   title: string;
   description: string;
   files: readonly AdminUploadedFile[];
-  onUploaded: (
-    file: AdminUploadedFile,
-    parsedMappings?: readonly SignalSourceMapping[],
-    parsedDataSourceNames?: readonly string[],
-  ) => void;
+  allowedExtensions?: readonly string[];
+  maxFileSizeBytes?: number;
+  maxFiles?: number;
+  streaming?: boolean;
+  onUploaded: (file: AdminUploadedFile, extras?: AddUploadedFileExtras) => void;
   onRemoved: (fileId: string) => void;
 }
 
@@ -48,6 +52,10 @@ export function AdminUploadCard({
   title,
   description,
   files,
+  allowedExtensions = DEFAULT_EXTENSIONS,
+  maxFileSizeBytes = DEFAULT_MAX_FILE_SIZE_BYTES,
+  maxFiles = DEFAULT_MAX_FILES,
+  streaming = false,
   onUploaded,
   onRemoved,
 }: AdminUploadCardProps) {
@@ -64,10 +72,10 @@ export function AdminUploadCard({
 
     for (const file of Array.from(selected)) {
       const validationError = validateUploadFile(file, {
-        allowedExtensions: ALLOWED_EXTENSIONS,
-        maxFileSizeBytes: MAX_FILE_SIZE_BYTES,
+        allowedExtensions,
+        maxFileSizeBytes,
         currentCount: countSoFar,
-        maxFiles: MAX_FILES,
+        maxFiles,
       });
 
       if (validationError) {
@@ -77,35 +85,105 @@ export function AdminUploadCard({
 
       countSoFar += 1;
       const tempId = `${uploadType}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setUploading((current) => [...current, { tempId, fileName: file.name, progress: 0 }]);
+      setUploading((current) => [
+        ...current,
+        {
+          tempId,
+          fileName: file.name,
+          progress: 0,
+          detailText: streaming ? "Computing SHA-256 checksum…" : "Uploading… 0%",
+        },
+      ]);
 
       try {
-        // Parse CSV/JSON locally before upload to populate UI cache immediately if server omits parsed rows
-        let localMappings: SignalSourceMapping[] = [];
-        let localDataSources: string[] = [];
-        if (uploadType === "SIGNAL_SOURCE_MAPPINGS" || uploadType === "DATA_SOURCES") {
-          const text = await readFileTextSafely(file);
-          if (text) {
-            if (uploadType === "SIGNAL_SOURCE_MAPPINGS") {
-              localMappings = parseSignalSourceMappingsText(file.name, text);
-            } else {
-              localDataSources = parseDataSourceNamesText(file.name, text);
-            }
-          }
+        const text =
+          uploadType === "STORE_LIST" ||
+          uploadType === "SIGNAL_SOURCE_MAPPINGS" ||
+          uploadType === "DATA_SOURCES"
+            ? await readFileTextSafely(file)
+            : null;
+
+        const localStores =
+          text && uploadType === "STORE_LIST" ? parseStoreListText(file.name, text) : [];
+        const localMappings =
+          text && uploadType === "SIGNAL_SOURCE_MAPPINGS"
+            ? parseSignalSourceMappingsText(file.name, text)
+            : [];
+        const localDataSources =
+          text && uploadType === "DATA_SOURCES" ? parseDataSourceNamesText(file.name, text) : [];
+
+        let uploadedFile: AdminUploadedFile;
+        let checksumSha256: string | undefined;
+        let totalChunks: number | undefined;
+
+        if (streaming && uploadType === "STORE_LIST") {
+          const streamed = await streamUploadStoreListFile(file, (prog) => {
+            const detail =
+              prog.status === "hashing"
+                ? "Computing SHA-256 checksum…"
+                : prog.status === "streaming"
+                  ? `Streaming chunk ${prog.chunkIndex}/${prog.totalChunks} (${prog.percent}%)`
+                  : prog.status === "completing"
+                    ? "Verifying checksum & finalizing…"
+                    : "Complete";
+            setUploading((current) =>
+              current.map((item) =>
+                item.tempId === tempId
+                  ? { ...item, progress: prog.percent, detailText: detail }
+                  : item,
+              ),
+            );
+          });
+          uploadedFile = streamed.result;
+          checksumSha256 = streamed.checksumSha256;
+          totalChunks = streamed.totalChunks;
+        } else {
+          uploadedFile = await uploadAdminFile(uploadType, file, (percent) => {
+            setUploading((current) =>
+              current.map((item) =>
+                item.tempId === tempId
+                  ? { ...item, progress: percent, detailText: `Uploading… ${percent}%` }
+                  : item,
+              ),
+            );
+          });
         }
 
-        const uploaded = await uploadAdminFile(uploadType, file, (percent) => {
-          setUploading((current) =>
-            current.map((item) => (item.tempId === tempId ? { ...item, progress: percent } : item)),
-          );
-        });
+        // Persist raw file inside IndexedDB browser cache for PoC
+        const cachedInBrowser = await cacheUploadedFileInBrowser(
+          uploadedFile.fileId,
+          uploadType,
+          file,
+          checksumSha256,
+        );
 
+        const resolvedStores = localStores.length > 0 ? localStores : uploadedFile.stores;
         const resolvedMappings =
-          localMappings.length > 0 ? localMappings : uploaded.signalSourceMappings;
+          localMappings.length > 0 ? localMappings : uploadedFile.signalSourceMappings;
         const resolvedSources =
-          localDataSources.length > 0 ? localDataSources : uploaded.dataSourceNames;
+          localDataSources.length > 0 ? localDataSources : uploadedFile.dataSourceNames;
 
-        onUploaded(uploaded, resolvedMappings, resolvedSources);
+        const recordCount =
+          uploadedFile.recordCount ??
+          (resolvedStores && resolvedStores.length > 0
+            ? resolvedStores.length
+            : resolvedMappings && resolvedMappings.length > 0
+              ? resolvedMappings.length
+              : undefined);
+
+        const enrichedMeta: AdminUploadedFile = {
+          ...uploadedFile,
+          ...(recordCount !== undefined ? { recordCount } : {}),
+          ...(checksumSha256 && checksumSha256 !== "unavailable" ? { checksumSha256 } : {}),
+          ...(totalChunks !== undefined ? { totalChunks } : {}),
+          cachedInBrowser,
+        };
+
+        onUploaded(enrichedMeta, {
+          stores: resolvedStores,
+          mappings: resolvedMappings,
+          dataSourceNames: resolvedSources,
+        });
       } catch (error) {
         errors.push(`${file.name}: ${getUserErrorMessage(error, "Upload failed.")}`);
       } finally {
@@ -123,29 +201,36 @@ export function AdminUploadCard({
     try {
       await deleteAdminFile(uploadType, fileId);
     } catch {
-      // Clear from UI cache even if backend copy already expired
+      // Remove locally even if backend copy already expired
     } finally {
       onRemoved(fileId);
     }
   };
+
+  const maxMb = (maxFileSizeBytes / (1024 * 1024)).toFixed(0);
 
   return (
     <section className={styles.card} aria-labelledby={`admin-upload-title-${uploadType}`}>
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <div className={styles.titleRow}>
-            <span className={styles.stepNum} aria-hidden="true">
-              {stepNumber}
-            </span>
+            {stepNumber !== undefined && (
+              <span className={styles.stepNum} aria-hidden="true">
+                {stepNumber}
+              </span>
+            )}
             <h2 id={`admin-upload-title-${uploadType}`} className={styles.title}>
               {title}
             </h2>
           </div>
           <p className={styles.subtitle}>{description}</p>
         </div>
-        <Badge tone={files.length > 0 ? "success" : "neutral"}>
-          {files.length} {files.length === 1 ? "file" : "files"}
-        </Badge>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {streaming && <Badge tone="info">Chunked Stream</Badge>}
+          <Badge tone={files.length > 0 ? "success" : "neutral"}>
+            {files.length}/{maxFiles} files
+          </Badge>
+        </div>
       </div>
 
       <div
@@ -172,13 +257,15 @@ export function AdminUploadCard({
         }}
       >
         <UploadCloud size={15} color="var(--color-primary-600)" aria-hidden="true" />
-        <span className={styles.dropText}>Browse or drop file</span>
-        <span className={styles.dropMeta}>({ALLOWED_EXTENSIONS.join(", ")})</span>
+        <span className={styles.dropText}>Browse or drop files</span>
+        <span className={styles.dropMeta}>
+          ({allowedExtensions.join(", ")} · up to {maxFiles} files · {maxMb} MB max each)
+        </span>
         <input
           ref={inputRef}
           type="file"
           multiple
-          accept={ALLOWED_EXTENSIONS.join(",")}
+          accept={allowedExtensions.join(",")}
           className={styles.hiddenInput}
           data-testid={`admin-upload-input-${uploadType}`}
           onChange={(event) => void processFiles(event.target.files)}
@@ -195,7 +282,7 @@ export function AdminUploadCard({
                 <FileSpreadsheet size={13} color="var(--color-primary-600)" aria-hidden="true" />
                 <div className={styles.fileMeta}>
                   <span className={styles.fileName}>{item.fileName}</span>
-                  <span className={styles.fileSize}>Uploading… {item.progress}%</span>
+                  <span className={styles.fileSize}>{item.detailText}</span>
                   <div
                     className={styles.progressTrack}
                     role="progressbar"
@@ -219,17 +306,29 @@ export function AdminUploadCard({
                   <span className={styles.fileSize}>
                     {formatFileSize(file.sizeBytes)}
                     {file.recordCount !== undefined ? ` · ${file.recordCount} rows` : ""}
+                    {file.totalChunks !== undefined ? ` · ${file.totalChunks} chunk(s)` : ""}
+                    {file.checksumSha256 ? ` · SHA-256: ${file.checksumSha256.slice(0, 8)}…` : ""}
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                className={styles.removeBtn}
-                aria-label={`Remove ${file.fileName} from ${title}`}
-                onClick={() => void handleRemove(file.fileId)}
-              >
-                <Trash2 size={13} aria-hidden="true" />
-              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                {file.cachedInBrowser && (
+                  <span
+                    title="Cached in browser IndexedDB for PoC"
+                    style={{ display: "inline-flex", color: "var(--color-success-text)" }}
+                  >
+                    <ShieldCheck size={12} aria-hidden="true" />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className={styles.removeBtn}
+                  aria-label={`Remove ${file.fileName} from ${title}`}
+                  onClick={() => void handleRemove(file.fileId)}
+                >
+                  <Trash2 size={13} aria-hidden="true" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

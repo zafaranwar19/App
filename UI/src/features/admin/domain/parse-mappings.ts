@@ -1,4 +1,4 @@
-import type { SignalSourceMapping } from "../schemas/admin-schemas";
+import type { SignalSourceMapping, StoreRecord } from "../schemas/admin-schemas";
 
 function normalizeKey(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -47,60 +47,6 @@ function pickBoolean(record: Record<string, unknown>, aliases: readonly string[]
   return raw === "true" || raw === "yes" || raw === "1" || raw === "y" || raw === "uploaded";
 }
 
-function rowsToMappings(rows: readonly Record<string, unknown>[]): SignalSourceMapping[] {
-  const mappings: SignalSourceMapping[] = [];
-
-  for (const row of rows) {
-    const signalName = pickField(row, ["Signal_Name", "signalName", "signal_name", "signal"]);
-    const dataSourceName = pickField(row, [
-      "DataSource_Name",
-      "dataSourceName",
-      "data_source_name",
-      "datasource",
-      "source",
-    ]);
-    if (!signalName || !dataSourceName) continue;
-
-    const rawSiNo = Number(pickField(row, ["SI.No.", "Sl.No.", "siNo", "slNo", "sno", "id"]));
-    const siNo = Number.isInteger(rawSiNo) && rawSiNo > 0 ? rawSiNo : mappings.length + 1;
-    const dataUploaded = pickBoolean(row, ["dataUploaded", "data_uploaded", "uploaded", "hasData"]);
-
-    mappings.push({
-      siNo,
-      signalName,
-      dataSourceName,
-      dataUploaded,
-    });
-  }
-
-  return mappings;
-}
-
-function rowsToDataSourceNames(rows: readonly Record<string, unknown>[]): string[] {
-  const seen = new Set<string>();
-  const names: string[] = [];
-
-  for (const row of rows) {
-    const name = pickField(row, [
-      "DataSource_Name",
-      "dataSourceName",
-      "data_source_name",
-      "datasource",
-      "source_name",
-      "source",
-      "name",
-    ]);
-    if (!name) continue;
-    const key = name.toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      names.push(name);
-    }
-  }
-
-  return names;
-}
-
 function parseCsvToRecords(text: string): Record<string, unknown>[] {
   const lines = text
     .replace(/^\uFEFF/, "")
@@ -133,10 +79,50 @@ function parseJsonToRecords(text: string): Record<string, unknown>[] {
         : undefined;
 
     if (!Array.isArray(arr)) return [];
-    return arr.filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null);
+    return arr.filter(
+      (item): item is Record<string, unknown> => typeof item === "object" && item !== null,
+    );
   } catch {
     return [];
   }
+}
+
+export function parseStoreListText(fileName: string, text: string): StoreRecord[] {
+  const lower = fileName.toLowerCase();
+  const records = lower.endsWith(".json") ? parseJsonToRecords(text) : parseCsvToRecords(text);
+  const seen = new Set<string>();
+  const stores: StoreRecord[] = [];
+
+  for (const row of records) {
+    const storeNumber = pickField(row, [
+      "store_number",
+      "storeNumber",
+      "store_id",
+      "storeId",
+      "store_no",
+    ]);
+    const storeName = pickField(row, ["store_name", "storeName", "name"]);
+    const storeMarketNetwork = pickField(row, [
+      "store_market_network",
+      "storeMarketNetwork",
+      "market_network",
+      "marketNetwork",
+      "network",
+    ]);
+
+    if (!storeNumber || !storeName) continue;
+    const dedupeKey = storeNumber.toLowerCase();
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    stores.push({
+      storeNumber,
+      storeName,
+      storeMarketNetwork: storeMarketNetwork || "Unspecified Network",
+    });
+  }
+
+  return stores;
 }
 
 export function parseSignalSourceMappingsText(
@@ -145,13 +131,112 @@ export function parseSignalSourceMappingsText(
 ): SignalSourceMapping[] {
   const lower = fileName.toLowerCase();
   const records = lower.endsWith(".json") ? parseJsonToRecords(text) : parseCsvToRecords(text);
-  return rowsToMappings(records);
+  const mappings: SignalSourceMapping[] = [];
+
+  for (const row of records) {
+    const signalName = pickField(row, ["Signal_Name", "signalName", "signal_name", "signal"]);
+    const dataSourceName = pickField(row, [
+      "DataSource_Name",
+      "dataSourceName",
+      "data_source_name",
+      "data_source",
+      "dataSource",
+      "datasource",
+      "source",
+    ]);
+    if (!signalName || !dataSourceName) continue;
+
+    const storeNumber = pickField(row, ["store_number", "storeNumber", "store_id", "store_no"]);
+    const storeName = pickField(row, ["store_name", "storeName"]);
+    const storeMarketNetwork = pickField(row, [
+      "store_market_network",
+      "storeMarketNetwork",
+      "market_network",
+    ]);
+
+    const rawSiNo = Number(pickField(row, ["SI.No.", "Sl.No.", "siNo", "slNo", "sno", "id"]));
+    const siNo = Number.isInteger(rawSiNo) && rawSiNo > 0 ? rawSiNo : mappings.length + 1;
+    const dataUploaded = pickBoolean(row, ["dataUploaded", "data_uploaded", "uploaded", "hasData"]);
+
+    mappings.push({
+      siNo,
+      signalName,
+      dataSourceName,
+      dataUploaded,
+      ...(storeNumber ? { storeNumber } : {}),
+      ...(storeName ? { storeName } : {}),
+      ...(storeMarketNetwork ? { storeMarketNetwork } : {}),
+    });
+  }
+
+  return mappings;
 }
 
 export function parseDataSourceNamesText(fileName: string, text: string): string[] {
   const lower = fileName.toLowerCase();
   const records = lower.endsWith(".json") ? parseJsonToRecords(text) : parseCsvToRecords(text);
-  return rowsToDataSourceNames(records);
+  const seen = new Set<string>();
+  const names: string[] = [];
+
+  for (const row of records) {
+    const name = pickField(row, [
+      "DataSource_Name",
+      "dataSourceName",
+      "data_source_name",
+      "data_source",
+      "dataSource",
+      "datasource",
+      "source_name",
+      "source",
+      "name",
+    ]);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      names.push(name);
+    }
+  }
+
+  return names;
+}
+
+export function filterStoresByQuery(
+  stores: readonly StoreRecord[],
+  query: string,
+): StoreRecord[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return [...stores];
+  return stores.filter(
+    (store) =>
+      store.storeNumber.toLowerCase().includes(normalized) ||
+      store.storeName.toLowerCase().includes(normalized) ||
+      store.storeMarketNetwork.toLowerCase().includes(normalized),
+  );
+}
+
+export function filterMappingsByQuery(
+  mappings: readonly SignalSourceMapping[],
+  query: string,
+  restrictToStoreNumbers?: ReadonlySet<string>,
+): SignalSourceMapping[] {
+  const normalized = query.trim().toLowerCase();
+  return mappings.filter((row) => {
+    if (restrictToStoreNumbers && restrictToStoreNumbers.size > 0) {
+      if (row.storeNumber && !restrictToStoreNumbers.has(row.storeNumber.toLowerCase())) {
+        return false;
+      }
+    }
+
+    if (!normalized) return true;
+    return (
+      (row.storeNumber?.toLowerCase().includes(normalized) ?? false) ||
+      (row.storeName?.toLowerCase().includes(normalized) ?? false) ||
+      (row.storeMarketNetwork?.toLowerCase().includes(normalized) ?? false) ||
+      row.signalName.toLowerCase().includes(normalized) ||
+      row.dataSourceName.toLowerCase().includes(normalized)
+    );
+  });
 }
 
 export function isDataSourceUploaded(

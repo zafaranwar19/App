@@ -1,75 +1,97 @@
 import { AdminUploadCard } from "../components/AdminUploadCard";
 import { SignalSourceMappingsTable } from "../components/SignalSourceMappingsTable";
+import { StoreMultiSelect } from "../components/StoreMultiSelect";
 import { useAdminCache } from "../context/AdminCacheProvider";
 import styles from "./AdminPage.module.css";
 
+const EXCEL_CSV_EXTENSIONS = [".xlsx", ".xls", ".csv"] as const;
+const MAX_FILES = 100;
+const MAX_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
+
 export function AdminPage() {
-  const { cache, addUploadedFile, removeUploadedFile } = useAdminCache();
+  const { cache, addUploadedFile, removeUploadedFile, setSelectedStoreNumbers } = useAdminCache();
 
   return (
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>Admin Data Management</h1>
         <p className={styles.subtitle}>
-          Upload master reference files and mappings. Signal-to-source mappings are cached in the UI
-          and automatically track whether data has been uploaded for each data source.
+          Stream store lists, select active stores, upload dairy grocery master tables (SKU master),
+          and configure Graph API data-source and signal mappings.
         </p>
       </div>
 
-      <div className={styles.stack}>
-        <div className={styles.singleCol}>
-          <AdminUploadCard
-            stepNumber={1}
-            uploadType="SKU_MASTER"
-            title="Upload SKU_master details"
-            description="Master SKU catalog, hierarchy, pack sizes, and brand attributes."
-            files={cache.files.SKU_MASTER}
-            onUploaded={(file) => addUploadedFile("SKU_MASTER", file)}
-            onRemoved={(fileId) => removeUploadedFile("SKU_MASTER", fileId)}
-          />
-        </div>
+      {/* 1. Streamed Store List Upload */}
+      <div className={styles.singleCol}>
+        <AdminUploadCard
+          stepNumber={1}
+          uploadType="STORE_LIST"
+          title="Upload store list"
+          description="Excel or CSV with columns: store_number, store_name, store_market_network. Streamed in chunks with SHA-256 checksum and cached in browser (IndexedDB PoC)."
+          files={cache.files.STORE_LIST}
+          allowedExtensions={EXCEL_CSV_EXTENSIONS}
+          maxFiles={MAX_FILES}
+          maxFileSizeBytes={MAX_SIZE_BYTES}
+          streaming
+          onUploaded={(file, extras) => addUploadedFile("STORE_LIST", file, extras)}
+          onRemoved={(fileId) => removeUploadedFile("STORE_LIST", fileId)}
+        />
+      </div>
 
-        <div className={styles.singleCol}>
-          <AdminUploadCard
-            stepNumber={2}
-            uploadType="DATA_SOURCES"
-            title="Upload sources of data"
-            description="Datasets for each DataSource_Name; marks matching mappings below as uploaded."
-            files={cache.files.DATA_SOURCES}
-            onUploaded={(file, _mappings, dataSources) =>
-              addUploadedFile("DATA_SOURCES", file, undefined, dataSources)
-            }
-            onRemoved={(fileId) => removeUploadedFile("DATA_SOURCES", fileId)}
-          />
-        </div>
+      <hr className={styles.divider} aria-hidden="true" />
 
-        <div className={styles.splitRow}>
+      {/* 2. Searchable Store Multi-Select Dropdown */}
+      <StoreMultiSelect
+        stores={cache.stores}
+        selectedStoreNumbers={cache.selectedStoreNumbers}
+        onChange={setSelectedStoreNumbers}
+      />
+
+      <hr className={styles.divider} aria-hidden="true" />
+
+      {/* 3. Master Tables Upload (SKU Master) */}
+      <div className={styles.singleCol}>
+        <AdminUploadCard
+          stepNumber={2}
+          uploadType="SKU_MASTER"
+          title="Upload SKU_master"
+          description="Stock Keeping Unit master table for dairy grocery stores (Excel / CSV)."
+          files={cache.files.SKU_MASTER}
+          allowedExtensions={EXCEL_CSV_EXTENSIONS}
+          maxFiles={MAX_FILES}
+          maxFileSizeBytes={MAX_SIZE_BYTES}
+          onUploaded={(file, extras) => addUploadedFile("SKU_MASTER", file, extras)}
+          onRemoved={(fileId) => removeUploadedFile("SKU_MASTER", fileId)}
+        />
+      </div>
+
+      <hr className={styles.divider} aria-hidden="true" />
+
+      {/* 4. Data-Source & Signal Mapping Document + Collapsible Searchable Table */}
+      <div className={styles.splitRow}>
+        <div>
           <AdminUploadCard
             stepNumber={3}
             uploadType="SIGNAL_SOURCE_MAPPINGS"
-            title="Upload signal to source mappings"
-            description="Maps Signal_Name to DataSource_Name. Cached and previewed on the right."
+            title="Upload data-source & signal mappings"
+            description="Columns: signal, data_source, plus optional store_number, store_name, store_market_network."
             files={cache.files.SIGNAL_SOURCE_MAPPINGS}
-            onUploaded={(file, mappings) =>
-              addUploadedFile("SIGNAL_SOURCE_MAPPINGS", file, mappings)
-            }
+            allowedExtensions={EXCEL_CSV_EXTENSIONS}
+            maxFiles={MAX_FILES}
+            maxFileSizeBytes={MAX_SIZE_BYTES}
+            onUploaded={(file, extras) => addUploadedFile("SIGNAL_SOURCE_MAPPINGS", file, extras)}
             onRemoved={(fileId) => removeUploadedFile("SIGNAL_SOURCE_MAPPINGS", fileId)}
           />
-
-          <SignalSourceMappingsTable mappings={cache.signalSourceMappings} />
+          <p className={styles.apiExamples}>
+            Supported data sources include Social Media Graph API, Gemini Graph API, Google Graph
+            API, Yelp Graph API, Instagram Graph API, and TikTok Graph API invocations.
+          </p>
         </div>
 
-        <div className={styles.singleCol}>
-          <AdminUploadCard
-            stepNumber={4}
-            uploadType="USE_CASE_SIGNAL_MAPPINGS"
-            title="Upload use-case to signal mappings"
-            description="Maps business objectives and retail use-cases to relevant market signals."
-            files={cache.files.USE_CASE_SIGNAL_MAPPINGS}
-            onUploaded={(file) => addUploadedFile("USE_CASE_SIGNAL_MAPPINGS", file)}
-            onRemoved={(fileId) => removeUploadedFile("USE_CASE_SIGNAL_MAPPINGS", fileId)}
-          />
-        </div>
+        <SignalSourceMappingsTable
+          mappings={cache.signalSourceMappings}
+          selectedStoreNumbers={cache.selectedStoreNumbers}
+        />
       </div>
     </div>
   );
