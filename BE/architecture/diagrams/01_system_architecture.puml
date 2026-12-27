@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam roundcorner 4
 skinparam defaultFontColor #000000
-skinparam defaultFontSize 11
+skinparam defaultFontSize 10
 
 skinparam component {
   BackgroundColor #FFFFFF
@@ -86,40 +86,50 @@ node "Observability" {
   [OpenTelemetry Collector\n-> X-Ray / Prometheus / Logs] as OTel
 }
 
-User --> Edge : HTTPS (TLS 1.3)
-Admin --> Edge : HTTPS (TLS 1.3)
-Edge --> SPA : Static Assets
-Edge --> APIGW : /api/v1/*
-APIGW --> IdP : Validate OIDC JWT
-APIGW --> CoreAPI : PrivateLink / VPC Link
+' === Store Manager Entry, Security & SPA (Steps 1-6) ===
+User --> Edge : [1] HTTPS (TLS 1.3)
+Admin --> Edge : [2] HTTPS (TLS 1.3)
+Edge --> SPA : [3] Static Assets (HTML/JS/CSS)
+Edge --> APIGW : [4] /api/v1/* (REST + JWT)
+APIGW --> IdP : [5] Validate OIDC JWT + Scopes
+APIGW --> CoreAPI : [6] PrivateLink / VPC Link
 
-CoreAPI --> DB : R/W (Discovery + Outbox)\nRead Replica (Lists/Results)
-CoreAPI --> Redis : Cache / Rate Limit / Job Status
-CoreAPI --> S3 : Pre-signed / Streamed Admin Uploads
-Outbox --> DB : Poll Outbox (SKIP LOCKED)
-Outbox --> JobQ : Publish DiscoveryRunRequested
+' === Core API Persistence & CQRS (Steps 7-9) ===
+CoreAPI --> DB : [7] ACID TX (Discovery + Outbox)\n& RO Replica (Lists/Results)
+CoreAPI --> Redis : [8] Cache / Rate Limit / Job Status
+CoreAPI --> S3 : [9] Read Tab Artifacts / Pre-signed URLs
 
-JobQ --> Orchestrator : Consume Run Job
-JobQ ..> DLQ : After Max Retries
-Orchestrator --> PromptEng : Hydrate Stage Template
-PromptEng --> S3 : Fetch Versioned Template
-Orchestrator --> Resilience : Execute Primary Provider
-Resilience --> Gemini : HTTPS + API Key (Secrets)
-Resilience ..> AltLLM : SPI Provider Swap
-Resilience --> Gate : Raw JSON Output
-Gate --> S3 : Archive Raw Prompt/Output
-Gate --> DB : Persist Stage Audit & Hash
-Gate --> FastAPI : Fallback / Augmentation\n(PrivateLink + mTLS)
-FastAPI --> MLWorkers : Dispatch Deterministic ML
-FastAPI --> S3 : Read SKU/Master Parquet
-Admin ..> EtlIngest : Chunked Stream (256KB)
-EtlIngest --> S3 : Assemble + SHA-256 Verify
-EtlIngest --> DB : Upsert Master Staging
+' === Transactional Outbox & Async Queue (Steps 10-13) ===
+Outbox --> DB : [10] Poll outbox_event (SKIP LOCKED)
+Outbox --> JobQ : [11] Publish DiscoveryRunRequested
+JobQ --> Orchestrator : [12] Consume Run Job (5-Stage DAG)
+JobQ ..> DLQ : [13] Route Poison Msg (Max Retries)
 
-CoreAPI ..> Secrets
-Resilience ..> Secrets
-CoreAPI ..> OTel
-Orchestrator ..> OTel
-FastAPI ..> OTel
+' === 5-Stage CSG-Pipeline Execution (Steps 14-19) ===
+Orchestrator --> PromptEng : [14] Hydrate Stage Template
+PromptEng --> S3 : [15] Fetch Versioned Prompt Template
+Orchestrator --> Resilience : [16] Invoke Primary Provider
+Resilience --> Gemini : [17] HTTPS + Key (5 Stages)
+Resilience ..> AltLLM : [18] SPI Swap (Alt LLM)
+Resilience --> Gate : [19] Raw JSON + Usage Metadata
+
+' === Gate Persistence & ML Fallback (Steps 20-23) ===
+Gate --> S3 : [20] Archive Raw Prompt & Output
+Gate --> DB : [21] Persist Stage Audit & Hashes
+Gate --> FastAPI : [22] Fallback / Augment (mTLS)
+FastAPI --> MLWorkers : [23a] Dispatch ML Model / ILP
+FastAPI --> S3 : [23b] Read SKU/Master Parquet
+
+' === Admin Chunked Streaming ETL Flow (Steps 24-26) ===
+Admin ..> EtlIngest : [24] Chunked Stream (256KB + SHA-256)
+EtlIngest --> S3 : [25] Assemble & Store Parquet
+EtlIngest --> DB : [26] Upsert Store/SKU/Mapping Tables
+
+' === Cross-Cutting Infrastructure (X1, X2) ===
+CoreAPI ..> Secrets : [X1] Fetch CMK/Secrets
+Resilience ..> Secrets : [X1] Fetch Gemini Key
+CoreAPI ..> OTel : [X2] Traces/Metrics/Logs
+Orchestrator ..> OTel : [X2] Traces/Metrics/Logs
+FastAPI ..> OTel : [X2] Traces/Metrics/Logs
 
 @enduml
