@@ -1,0 +1,95 @@
+@startuml Dairy_Pulse_System_Architecture_Simplified
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 10
+skinparam ArrowFontSize 9
+skinparam ArrowFontColor #000000
+skinparam ArrowColor #000000
+skinparam nodesep 38
+skinparam ranksep 60
+skinparam padding 6
+skinparam packagePadding 14
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+
+actor "Store\nManager" as User
+actor "Admin\nUser" as Admin
+
+node "Local Frontend (localhost:5173)" {
+  [React 19 + Vite\nDev Server] as UI
+}
+
+node "Local Backend — localhost:8080 (Java 25 + Spring Boot 4)" {
+  [REST Controller\n(/api/v1/* + Auth)] as API
+  [CSG-Pipeline Orchestrator\n(Virtual Threads + DAG)] as Orch
+  [Prompt Engine\n(Sanitize + PII Redact)] as Prompt
+  [Stage-Gate Evaluator\n(JSON Schema + Conf.)] as Gate
+}
+
+node "Local ML Service — localhost:8000" {
+  [Python FastAPI\n+ ML / ETL Fallback] as FastAPI
+}
+
+cloud "External AI" {
+  [Google Gemini API\n(GEMINI_API_KEY)] as Gemini
+}
+
+node "Local Storage (Laptop / Docker Compose)" {
+  database "PostgreSQL\n(localhost:5432)\n22 ER Tables + Ext." as DB
+  database "Local File System\n(./data/prompts,\n./data/artifacts, ./uploads)" as Disk
+  [Console / JSON\nLog Files] as Logs
+}
+
+' === Arrows 1-6: Local Browser, API & Async Trigger ===
+User -down-> UI : "1. Open UI [->3]"
+Admin -down-> UI : "2. Open /admin [->15]"
+UI -down-> API : "3. HTTP /api/v1 [->4/5/6]"
+API -down-> DB : "4. Save/read SQL [->6]"
+API -down-> Disk : "5. Read tab JSON [->UI]"
+API -down-> Orch : "6. Async run (VT) [->7..13]"
+
+' === Arrows 7-12: 5-Stage Pipeline Execution ===
+Orch -down-> Prompt : "7. Inputs+prior [->8]"
+Prompt -down-> Disk : "8. Load template [->9]"
+Orch -right-> Gemini : "9. Call Gemini API [->10]"
+Orch -down-> Gate : "10. Validate JSON [->11..13]"
+Gate -down-> Disk : "11. Save output JSON"
+Gate -down-> DB : "12. Update stage status"
+
+' === Arrows 13-14: Local FastAPI ML Fallback ===
+Gate -left-> FastAPI : "13. Fallback/ML [->14]"
+FastAPI -down-> Disk : "14. Read CSV/Parquet"
+
+' === Arrows 15-17: Local Admin Upload Flow ===
+Admin -down..> API : "15. Upload CSV/XLSX [->16]"
+API -down..> Disk : "16. Save raw file [->17]"
+API -down..> DB : "17. Upsert store/SKU/map"
+
+' === Arrow 18: Local Logging ===
+API -down..> Logs : "18. Log JSON/errors"
+
+@enduml
