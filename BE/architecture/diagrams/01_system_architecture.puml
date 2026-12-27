@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam linetype ortho
 skinparam roundcorner 4
 skinparam defaultFontColor #000000
-skinparam defaultFontSize 10
+skinparam defaultFontSize 9
 
 skinparam component {
   BackgroundColor #FFFFFF
@@ -86,50 +86,50 @@ node "Observability" {
   [OpenTelemetry Collector\n-> X-Ray / Prometheus / Logs] as OTel
 }
 
-' === Store Manager Entry, Security & SPA (Arrows 1-6) ===
-User --> Edge : 1. HTTPS (TLS 1.3)
-Admin --> Edge : 2. HTTPS (TLS 1.3)
-Edge --> SPA : 3. Static Assets (HTML/JS/CSS)
-Edge --> APIGW : 4. /api/v1/* (REST + JWT)
-APIGW --> IdP : 5. Validate OIDC JWT + Scopes
-APIGW --> CoreAPI : 6. PrivateLink / VPC Link
+' === Phase 1: Entry, Edge Security, Auth & SPA (Arrows 1-6) ===
+User --> Edge : 1. Send HTTPS req (UI/API)\n[TLS 1.3 + WAF check -> 3/4]
+Admin --> Edge : 2. Send Admin HTTPS req\n[WAF rate-limit check -> 4/25]
+Edge --> SPA : 3. Serve static HTML/JS/CSS\n[Browser renders UI -> triggers 1]
+Edge --> APIGW : 4. Route /api/v1/* REST + JWT\n[Attach reqId & throttle -> 5]
+APIGW --> IdP : 5. Verify OIDC JWT & RBAC\n[Allow valid scope -> 6 | else 401]
+APIGW --> CoreAPI : 6. Forward via PrivateLink\n[Decode scope -> write 7 | read 8/9]
 
-' === Core API Persistence & CQRS (Arrows 7-9) ===
-CoreAPI --> DB : 7. ACID TX & RO Replica
-CoreAPI --> Redis : 8. Cache / Rate Limit / Job Status
-CoreAPI --> S3 : 9. Read Tab Artifacts / Pre-signed URLs
+' === Phase 2: Core API Persistence & CQRS (Arrows 7-9) ===
+CoreAPI --> DB : 7. ACID TX: discovery + outbox\n[Return 202; RO reads -> trigger 10]
+CoreAPI --> Redis : 8. Check cache / token bucket\n[Serve polling GETs; track limits]
+CoreAPI --> S3 : 9. Fetch Results tab JSON\n[Return Trends..Assortment to UI]
 
-' === Transactional Outbox & Async Queue (Arrows 10-13) ===
-Outbox --> DB : 10. Poll outbox_event (SKIP LOCKED)
-Outbox --> JobQ : 11. Publish DiscoveryRunRequested
-JobQ --> Orchestrator : 12. Consume Run Job (5-Stage DAG)
-JobQ ..> DLQ : 13. Route Poison Msg (Max Retries)
+' === Phase 3: Transactional Outbox & Async Queue (Arrows 10-13) ===
+Outbox --> DB : 10. Poll pending outbox_event\n[SKIP LOCKED claim -> 11]
+Outbox --> JobQ : 11. Publish DiscoveryRunRequested\n[Mark PUBLISHED -> enqueue 12]
+JobQ --> Orchestrator : 12. Consume job on Virtual Thread\n[Load DAG config -> loop 14..24]
+JobQ ..> DLQ : 13. Redrive after 3 failed tries\n[Isolate poison msg + alarm]
 
-' === 5-Stage CSG-Pipeline Execution (Arrows 14-19) ===
-Orchestrator --> PromptEng : 14. Hydrate Stage Template
-PromptEng --> S3 : 15. Fetch Versioned Template
-Orchestrator --> Resilience : 16. Invoke Primary Provider
-Resilience --> Gemini : 17. HTTPS + Key (5 Stages)
-Resilience ..> AltLLM : 18. SPI Swap (Alt LLM)
-Resilience --> Gate : 19. Raw JSON + Usage Metadata
+' === Phase 4: 5-Stage CSG-Pipeline Execution (Arrows 14-19) ===
+Orchestrator --> PromptEng : 14. Pass inputs + prior stage JSON\n[Sanitize & redact PII -> 15]
+PromptEng --> S3 : 15. Fetch versioned template\n[Hydrate placeholders -> return to 16]
+Orchestrator --> Resilience : 16. Submit StageExecutionCommand\n[CB + Bulkhead + bucket -> 17/18]
+Resilience --> Gemini : 17. Call primary Gemini model\n[Extract JSON + tokens -> 19]
+Resilience ..> AltLLM : 18. Swap to alt LLM via SPI\n[Config/failover route -> 19]
+Resilience --> Gate : 19. Hand raw JSON or error code\n[Schema + confidence -> 20,21 | 22]
 
-' === Gate Persistence & ML Fallback (Arrows 20-24) ===
-Gate --> S3 : 20. Archive Raw Prompt & Output
-Gate --> DB : 21. Persist Stage Audit & Hashes
-Gate --> FastAPI : 22. Fallback / Augment (mTLS)
-FastAPI --> MLWorkers : 23. Dispatch ML Model / ILP
-FastAPI --> S3 : 24. Read SKU/Master Parquet
+' === Phase 5: Gate Persistence & ML Fallback (Arrows 20-24) ===
+Gate --> S3 : 20. Archive prompt/output (.gz)\n[SSE-KMS store for audit & 9]
+Gate --> DB : 21. UPSERT stage audit & hashes\n[Stage 5 done -> status COMPLETED]
+Gate --> FastAPI : 22. Fallback on low conf/429/err\n[mTLS call -> 23 & 24]
+FastAPI --> MLWorkers : 23. Dispatch chunked ML / ILP\n[Return deterministic JSON -> 20/21]
+FastAPI --> S3 : 24. Read Parquet SKU/POS features\n[Polars lazy load -> feed 23]
 
-' === Admin Chunked Streaming ETL Flow (Arrows 25-27) ===
-Admin ..> EtlIngest : 25. Chunked Stream (256KB + SHA-256)
-EtlIngest --> S3 : 26. Assemble & Store Parquet
-EtlIngest --> DB : 27. Upsert Store/SKU/Mapping Tables
+' === Phase 6: Admin Chunked Streaming ETL Flow (Arrows 25-27) ===
+Admin ..> EtlIngest : 25. Stream 256KB chunks + SHA-256\n[Verify assembly -> 26]
+EtlIngest --> S3 : 26. Store raw + convert Parquet\n[Feeds ML reads 24 -> 27]
+EtlIngest --> DB : 27. Upsert store/SKU/mapping rows\n[Invalidate Redis cache -> UI ready]
 
-' === Cross-Cutting Secrets & Observability (Arrows 28-32) ===
-CoreAPI ..> Secrets : 28. Fetch CMK / DB Secrets
-Resilience ..> Secrets : 29. Fetch Gemini / LLM API Key
-CoreAPI ..> OTel : 30. Traces / Metrics / Logs
-Orchestrator ..> OTel : 31. Traces / Metrics / Logs
-FastAPI ..> OTel : 32. Traces / Metrics / Logs
+' === Phase 7: Cross-Cutting Secrets & Observability (Arrows 28-32) ===
+CoreAPI ..> Secrets : 28. Load DB/CMK/mTLS creds\n[Inject before 7; auto-rotate]
+Resilience ..> Secrets : 29. Load Gemini / Alt LLM key\n[Inject header for 17/18]
+CoreAPI ..> OTel : 30. Emit API traces/metrics/logs\n[Propagate traceparent -> 11]
+Orchestrator ..> OTel : 31. Emit stage/token/CB metrics\n[Correlate Gemini + gate -> 32]
+FastAPI ..> OTel : 32. Emit ML latency/OOM/ETL logs\n[Unified Java+Python trace]
 
 @enduml
