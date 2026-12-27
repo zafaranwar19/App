@@ -1,0 +1,98 @@
+@startuml Dairy_Pulse_Multi_Region_DR_Topology
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 4
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 11
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam queue {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+}
+
+cloud "Global Routing & Edge" {
+  [AWS Route 53\n(Health Checks + Failover\nTTL = 30s)] as R53
+  [CloudFront + WAF\n(S3 Multi-Origin)] as CF
+}
+
+cloud "External AI Endpoints" {
+  [Google Gemini API\n(Primary Endpoint: us-east)] as GemEast
+  [Google Gemini API\n(Secondary Endpoint: us-west)\n/ Alt LLM SPI] as GemWest
+}
+
+rectangle "Region A — PRIMARY (us-east-1) [100% Active]" as RegA {
+  [API Gateway + Cognito\n(Primary User Pool)] as APIGW_A
+  [EKS Cluster A\nSpring Boot 4 (Min 4 / Max 20)\nFastAPI + ML (Min 3 / Max 16)] as EKS_A
+  queue "SQS + DLQ\n(Primary Jobs)" as SQS_A
+  database "Aurora PostgreSQL\nGlobal DB — WRITER\n(+ 2 Read Replicas)" as DB_A
+  database "ElastiCache Redis\nGlobal Datastore\n(Primary Cluster)" as Redis_A
+  database "S3 Bucket A\n(Prompts, Artifacts,\nAdmin Uploads, Models)" as S3_A
+  [KMS Multi-Region Key A\n+ Secrets Manager (Repl.)] as KMS_A
+}
+
+rectangle "Region B — WARM STANDBY (us-west-2) [Scaled-Down ~25%]" as RegB {
+  [API Gateway + Cognito\n(Standby / Synced Config)] as APIGW_B
+  [EKS Cluster B\nSpring Boot 4 (Warm 2 -> 20)\nFastAPI + ML (Warm 1 -> 16)] as EKS_B
+  queue "SQS + DLQ\n(Standby + Replay)" as SQS_B
+  database "Aurora PostgreSQL\nGlobal DB — SECONDARY\n(Read-Only -> Promote < 1 min)" as DB_B
+  database "ElastiCache Redis\nGlobal Datastore\n(Secondary Replica)" as Redis_B
+  database "S3 Bucket B\n(CRR Target + Models\n+ Immutable Backups)" as S3_B
+  [KMS Multi-Region Key B\n+ Secrets Manager (Repl.)] as KMS_B
+}
+
+[GitOps (ArgoCD / Terraform)\nSynced Active Config & Helm] as GitOps
+
+R53 --> CF
+CF --> APIGW_A : Active Traffic (100%)
+CF ..> APIGW_B : Failover on Health Check Fail
+
+APIGW_A --> EKS_A
+EKS_A --> SQS_A
+EKS_A --> DB_A
+EKS_A --> Redis_A
+EKS_A --> S3_A
+EKS_A --> GemEast : Primary LLM
+
+APIGW_B --> EKS_B
+EKS_B --> SQS_B
+EKS_B --> DB_B
+EKS_B --> Redis_B
+EKS_B --> S3_B
+EKS_B ..> GemWest : Secondary LLM / Alt Region
+
+DB_A ==> DB_B : Aurora Global Replication\n(Async Storage Lag < 1 s)
+Redis_A ==> Redis_B : Global Datastore\n(Lag < 1 s)
+S3_A ==> S3_B : S3 CRR + RTC\n(99.99% < 15 min, typ < 1 min)
+KMS_A ==> KMS_B : Secret & Key Replication
+
+GitOps --> EKS_A : Sync
+GitOps --> EKS_B : Sync (Pre-Warmed Pods)
+
+@enduml

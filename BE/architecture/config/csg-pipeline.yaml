@@ -1,0 +1,167 @@
+# Dairy Pulse — Configurable Stage-Gate AI/ML Pipeline (CSG-Pipeline)
+# Hot-reloadable via AWS AppConfig / Spring Cloud Config / DB versioned registry.
+# Zero Java 25 or FastAPI code changes required to swap LLMs, prompts, thresholds, or ML models.
+
+pipeline:
+  id: dairy-pulse-market-sensing
+  version: "2.4.0"
+  executionMode: ASYNC_DAG_SEQUENTIAL
+  idempotencyKeyStrategy: "SHA256(runId + stageId + inputHash + configVersion)"
+  artifactBucket: "${S3_ARTIFACT_BUCKET}"
+  globalDefaults:
+    timeoutMs: 12000
+    maxRetries: 2
+    retryBackoffMs: 400
+    retryJitterFactor: 0.25
+    piiRedactionEnabled: true
+    promptInjectionGuard: STRICT_DELIMITER_AND_CLASSIFIER
+    cacheTtlSeconds: 21600 # 6 hours
+    repairRetryOnSchemaError: 1
+
+providers:
+  gemini-flash-primary:
+    type: LLM_GEMINI
+    adapterBean: geminiRestStageAdapter
+    model: "gemini-2.5-flash"
+    endpointRegion: "${PRIMARY_GEMINI_REGION:us-central1}"
+    secretRef: "arn:aws:secretsmanager:${AWS_REGION}:${ACCOUNT_ID}:secret:dairy-pulse/gemini-api-key"
+    temperature: 0.2
+    maxOutputTokens: 1600
+    tokenBucketRpm: 360
+    tokenBucketTpm: 1600000
+    circuitBreaker:
+      slidingWindowSize: 20
+      failureRateThresholdPct: 40
+      waitDurationInOpenStateMs: 15000
+
+  gemini-pro-reasoning:
+    type: LLM_GEMINI
+    adapterBean: geminiRestStageAdapter
+    model: "gemini-2.5-pro"
+    endpointRegion: "${PRIMARY_GEMINI_REGION:us-central1}"
+    secretRef: "arn:aws:secretsmanager:${AWS_REGION}:${ACCOUNT_ID}:secret:dairy-pulse/gemini-api-key"
+    temperature: 0.1
+    maxOutputTokens: 2048
+    tokenBucketRpm: 180
+    tokenBucketTpm: 900000
+    circuitBreaker:
+      slidingWindowSize: 15
+      failureRateThresholdPct: 35
+      waitDurationInOpenStateMs: 20000
+
+  # Plug-and-play secondary LLM (swap by changing primaryProvider — zero code edits)
+  bedrock-claude-fallback:
+    type: LLM_BEDROCK
+    adapterBean: bedrockClaudeStageAdapter
+    model: "anthropic.claude-sonnet-4"
+    endpointRegion: "us-east-1"
+    temperature: 0.1
+    maxOutputTokens: 2048
+
+  fastapi-ml-service:
+    type: ML_FASTAPI
+    adapterBean: fastApiMlFallbackAdapter
+    baseUrl: "http://ml-etl-service.dairy-pulse.svc.cluster.local:8000"
+    authMode: MTLS_PRIVATE_LINK
+    timeoutMs: 18000
+    bulkheadMaxConcurrentCalls: 40
+
+stages:
+  - id: TREND_SUMMARY
+    order: 1
+    dependsOn: []
+    promptTemplate:
+      registryKey: "trends/dairy-trend-summary"
+      version: "1.8.0"
+    inputSchema: "schemas/v2/trend-input.schema.json"
+    outputSchema: "schemas/v2/trend-output.schema.json"
+    primaryProvider: gemini-flash-primary
+    fallbackProvider: fastapi-ml-service
+    fallbackEndpoint: "/ml/v1/stages/trend-summary"
+    confidenceGate:
+      minOverallScore: 0.78
+      requireEvidenceCitations: true
+      fallbackOnReasons: [QUOTA_EXCEEDED, TIMEOUT, CIRCUIT_OPEN, SCHEMA_INVALID, LOW_CONFIDENCE]
+
+  - id: SIGNAL_DERIVATION
+    order: 2
+    dependsOn: [TREND_SUMMARY]
+    promptTemplate:
+      registryKey: "signals/dairy-signal-derivation"
+      version: "1.5.2"
+    inputSchema: "schemas/v2/signal-input.schema.json"
+    outputSchema: "schemas/v2/signal-output.schema.json"
+    primaryProvider: gemini-flash-primary
+    fallbackProvider: fastapi-ml-service
+    fallbackEndpoint: "/ml/v1/stages/signal-derivation"
+    confidenceGate:
+      minOverallScore: 0.75
+      minSignalsWhenTrendNonEmpty: 1
+      fallbackOnReasons: [QUOTA_EXCEEDED, TIMEOUT, CIRCUIT_OPEN, SCHEMA_INVALID, LOW_CONFIDENCE]
+
+  - id: ROOT_CAUSE_ANALYSIS
+    order: 3
+    dependsOn: [TREND_SUMMARY, SIGNAL_DERIVATION]
+    promptTemplate:
+      registryKey: "root-cause/dairy-causal-analysis"
+      version: "2.0.1"
+    inputSchema: "schemas/v2/root-cause-input.schema.json"
+    outputSchema: "schemas/v2/root-cause-output.schema.json"
+    primaryProvider: gemini-pro-reasoning
+    fallbackProvider: fastapi-ml-service
+    fallbackEndpoint: "/ml/v1/stages/root-cause"
+    confidenceGate:
+      minOverallScore: 0.80
+      requireLinkedSignalIds: true
+      fallbackOnReasons: [QUOTA_EXCEEDED, TIMEOUT, CIRCUIT_OPEN, SCHEMA_INVALID, LOW_CONFIDENCE]
+
+  - id: STOCK_ACTION
+    order: 4
+    dependsOn: [SIGNAL_DERIVATION, ROOT_CAUSE_ANALYSIS]
+    promptTemplate:
+      registryKey: "stock-action/dairy-replenishment"
+      version: "1.4.0"
+    inputSchema: "schemas/v2/stock-action-input.schema.json"
+    outputSchema: "schemas/v2/stock-action-output.schema.json"
+    executionMode: HYBRID_AUGMENT # Always validate unit math deterministically via ML if SKU qty > threshold
+    primaryProvider: gemini-flash-primary
+    fallbackProvider: fastapi-ml-service
+    fallbackEndpoint: "/ml/v1/stages/stock-action-optimizer"
+    confidenceGate:
+      minOverallScore: 0.82
+      deterministicVerification:
+        enabled: true
+        maxUnitDeltaDriftPct: 12.0
+      fallbackOnReasons: [QUOTA_EXCEEDED, TIMEOUT, CIRCUIT_OPEN, SCHEMA_INVALID, LOW_CONFIDENCE, DETERMINISTIC_DRIFT]
+
+  - id: ASSORTMENT_PLAN
+    order: 5
+    dependsOn: [TREND_SUMMARY, SIGNAL_DERIVATION, ROOT_CAUSE_ANALYSIS, STOCK_ACTION]
+    promptTemplate:
+      registryKey: "assortment/dairy-assortment-plan"
+      version: "2.1.0"
+    inputSchema: "schemas/v2/assortment-input.schema.json"
+    outputSchema: "schemas/v2/assortment-output.schema.json"
+    primaryProvider: gemini-pro-reasoning
+    fallbackProvider: fastapi-ml-service
+    fallbackEndpoint: "/ml/v1/stages/assortment-ilp-optimizer"
+    confidenceGate:
+      minOverallScore: 0.85
+      enforceStoreNetworkScoping: true
+      fallbackOnReasons: [QUOTA_EXCEEDED, TIMEOUT, CIRCUIT_OPEN, SCHEMA_INVALID, LOW_CONFIDENCE, CONSTRAINT_VIOLATION]
+
+# Per-market / per-category dynamic routing overrides (no redeployment)
+routingOverrides:
+  - match:
+      marketCodes: ["MKT-NE"]
+      categoryCodes: ["CAT-YOGURT"]
+    stage: ASSORTMENT_PLAN
+    override:
+      primaryProvider: fastapi-ml-service # Route high-velocity yogurt directly to deterministic ILP solver
+      promptTemplate:
+        version: "2.2.0-beta"
+  - match:
+      experimentBucket: "canary-10pct"
+    stage: ROOT_CAUSE_ANALYSIS
+    override:
+      primaryProvider: bedrock-claude-fallback # A/B test secondary LLM via config only

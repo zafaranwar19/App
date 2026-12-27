@@ -1,0 +1,125 @@
+@startuml Dairy_Pulse_System_Architecture
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 4
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 11
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam queue {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+}
+
+actor "Dairy Pulse\nStore Manager" as User
+actor "Admin User" as Admin
+
+cloud "Edge & Security (AWS)" {
+  [Route 53 + WAF\n+ CloudFront] as Edge
+  [API Gateway\n(JWT/OIDC Authorizer)] as APIGW
+  [Amazon Cognito\n(OAuth2/OIDC + RBAC)] as IdP
+}
+
+node "Presentation Tier (AWS)" {
+  [React 19 SPA\n(S3 Static Origin)] as SPA
+}
+
+node "Core Backend Tier — EKS (Java 25 + Spring Boot 4)" {
+  [Discovery & Query API\n(CQRS Read/Write)] as CoreAPI
+  [CSG-Pipeline Orchestrator\n(Virtual Threads + DAG)] as Orchestrator
+  [Prompt Engine\n(PII Redact + Sanitize)] as PromptEng
+  [Stage-Gate Evaluator\n(JSON Schema + Confidence)] as Gate
+  [Outbox Relay Worker\n(Transactional Outbox)] as Outbox
+  [Resilience Layer\n(CB + Bulkhead + Token Bucket)] as Resilience
+}
+
+queue "Async Event & Job Plane" {
+  [SQS FIFO / MSK\n(Pipeline Jobs)] as JobQ
+  [SQS DLQ\n(Poison Messages)] as DLQ
+}
+
+node "Fallback / ML Tier — EKS (Python FastAPI + KEDA)" {
+  [FastAPI ETL & ML Gateway\n(OpenAPI Contract)] as FastAPI
+  [ML Worker Pool\n(Forecast / Elasticity / ILP)] as MLWorkers
+  [Admin File Streaming\n(Chunked ETL Ingest)] as EtlIngest
+}
+
+node "Data & Persistence Tier (AWS)" {
+  database "Aurora PostgreSQL\nGlobal DB (Writer + RO)\n22 ER Tables + Extensions" as DB
+  database "ElastiCache Redis\n(Stage Cache + Rate Limit\n+ Hot Read Projections)" as Redis
+  database "Amazon S3\n(Prompts, Raw Artifacts,\nAdmin Uploads, Parquet)" as S3
+  [AWS Secrets Manager\n+ KMS (CMK)] as Secrets
+}
+
+cloud "External AI Providers" {
+  [Google Gemini API\n(Primary LLM)] as Gemini
+  [Secondary LLM Adapter\n(Plug-and-Play SPI)] as AltLLM
+}
+
+node "Observability" {
+  [OpenTelemetry Collector\n-> X-Ray / Prometheus / Logs] as OTel
+}
+
+User --> Edge : HTTPS (TLS 1.3)
+Admin --> Edge : HTTPS (TLS 1.3)
+Edge --> SPA : Static Assets
+Edge --> APIGW : /api/v1/*
+APIGW --> IdP : Validate OIDC JWT
+APIGW --> CoreAPI : PrivateLink / VPC Link
+
+CoreAPI --> DB : R/W (Discovery + Outbox)\nRead Replica (Lists/Results)
+CoreAPI --> Redis : Cache / Rate Limit / Job Status
+CoreAPI --> S3 : Pre-signed / Streamed Admin Uploads
+Outbox --> DB : Poll Outbox (SKIP LOCKED)
+Outbox --> JobQ : Publish DiscoveryRunRequested
+
+JobQ --> Orchestrator : Consume Run Job
+JobQ ..> DLQ : After Max Retries
+Orchestrator --> PromptEng : Hydrate Stage Template
+PromptEng --> S3 : Fetch Versioned Template
+Orchestrator --> Resilience : Execute Primary Provider
+Resilience --> Gemini : HTTPS + API Key (Secrets)
+Resilience ..> AltLLM : SPI Provider Swap
+Resilience --> Gate : Raw JSON Output
+Gate --> S3 : Archive Raw Prompt/Output
+Gate --> DB : Persist Stage Audit & Hash
+Gate --> FastAPI : Fallback / Augmentation\n(PrivateLink + mTLS)
+FastAPI --> MLWorkers : Dispatch Deterministic ML
+FastAPI --> S3 : Read SKU/Master Parquet
+Admin ..> EtlIngest : Chunked Stream (256KB)
+EtlIngest --> S3 : Assemble + SHA-256 Verify
+EtlIngest --> DB : Upsert Master Staging
+
+CoreAPI ..> Secrets
+Resilience ..> Secrets
+CoreAPI ..> OTel
+Orchestrator ..> OTel
+FastAPI ..> OTel
+
+@enduml

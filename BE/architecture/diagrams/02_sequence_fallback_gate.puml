@@ -1,0 +1,103 @@
+@startuml Dairy_Pulse_Sequence_Fallback_Gate
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 3
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 11
+
+skinparam participant {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam sequence {
+  ArrowColor #000000
+  LifeLineBorderColor #000000
+  LifeLineBackgroundColor #FFFFFF
+  GroupBorderColor #000000
+  GroupBackgroundColor #FFFFFF
+  BoxBorderColor #000000
+  BoxBackgroundColor #FFFFFF
+  DividerBorderColor #000000
+  DividerBackgroundColor #FFFFFF
+}
+
+actor "Store Manager\n(React SPA)" as UI
+participant "API Gateway\n+ Core API\n(Spring Boot 4)" as API
+database "Aurora DB\n(TX + Outbox)" as DB
+queue "SQS / MSK\nJob Queue" as Q
+participant "CSG-Pipeline\nOrchestrator\n(Java 25 VT)" as Orch
+participant "Prompt Engine\n(Sanitize + PII)" as Prompt
+participant "Resilience4j\n(CB + Token Bucket)" as Res
+participant "Google Gemini\nAPI" as Gemini
+participant "Confidence Gate\n(JSON Schema)" as Gate
+participant "FastAPI + ML\nETL Service" as ML
+database "S3 Artifact\nStore" as S3
+
+== Phase A: Asynchronous Submission (HTTP Timeout = 60s, Non-Blocking) ==
+UI -> API : POST /api/v1/market-sensing/jobs\n(SKU, Cat/SubCat, Markets, Network, Brands, Keywords, Objective)
+activate API
+API -> API : Validate OIDC JWT, RBAC Scope,\nSanitize Inputs (Prompt Injection Guard)
+API -> DB : BEGIN TX:\nINSERT discovery + discovery_* junctions\nINSERT pipeline_run (QUEUED) + outbox_event\nCOMMIT TX
+DB --> API : runId / jobId
+API --> UI : 202 Accepted { jobId, discoveryId, status: QUEUED }
+deactivate API
+
+DB -> Q : Outbox Relay publishes\nDiscoveryRunRequested (idempotencyKey = runId)
+
+== Phase B: 5-Stage Configurable Stage-Gate Execution ==
+Q -> Orch : Consume Job (runId)
+activate Orch
+
+loop For each Stage in [1:TREND_SUMMARY, 2:SIGNAL_DERIVATION, 3:ROOT_CAUSE_ANALYSIS, 4:STOCK_ACTION, 5:ASSORTMENT_PLAN]
+  Orch -> Prompt : Build Stage Prompt\n(Stage inputs + prior stage artifacts + template vX.Y)
+  Prompt -> Prompt : Redact PII + Delimit Untrusted Fields\n(<user_keywords>, <user_objective>)
+  Prompt --> Orch : Hydrated Prompt + Template Hash
+
+  Orch -> Res : Invoke Primary Provider (GeminiStrategy)
+  activate Res
+  Res -> Gemini : HTTPS POST generateContent\n(responseSchema = StageN JSON Schema)
+  alt Gemini 200 OK (within SLA & quota)
+    Gemini --> Res : Structured JSON + usageMetadata + safety/confidence
+    Res --> Orch : ProviderResponse (OK)
+  else Gemini 429 / 503 / Timeout / Circuit Open
+    Res --> Orch : ProviderFailure (fallbackTrigger = INFRA_OR_QUOTA)
+  end
+  deactivate Res
+
+  Orch -> Gate : Validate JSON Schema & Score Confidence
+  alt Valid Schema & confidence >= threshold (e.g. 0.78)
+    Gate --> Orch : GATE_PASS (source = GEMINI)
+  else Malformed JSON (1st failure)
+    Gate -> Res : 1-Shot Schema Repair Retry
+    Res -> Gemini : Repair Prompt + Validation Errors
+    Gemini --> Gate : Repaired JSON (or fail)
+    alt Repaired & Valid
+      Gate --> Orch : GATE_PASS (source = GEMINI_REPAIRED)
+    else Still Invalid / Low Confidence / Quota Failure
+      Gate --> Orch : GATE_FALLBACK (reason = LOW_CONF / SCHEMA / QUOTA / ML_AUGMENT)
+      Orch -> ML : POST /ml/v1/stages/{stage}/execute\n(mTLS PrivateLink + Structured Feature Payload)
+      activate ML
+      ML -> S3 : Load SKU Master / Feature Parquet
+      ML -> ML : Run Deterministic ML Model\n(Forecast / Anomaly / Causal / ILP Optimizer)
+      ML --> Orch : Validated Stage JSON + modelVersion + confidence
+      deactivate ML
+    end
+  end
+
+  Orch -> S3 : PUT raw prompt + output artifact (gzip, KMS)
+  Orch -> DB : UPSERT pipeline_stage_execution\n(run_id, stage, status, provider_used, prompt_ver, model_ver, hashes, fallback_reason)
+end
+
+Orch -> DB : UPDATE discovery.lifecycle_status = COMPLETED\nUPDATE pipeline_run = COMPLETED
+Orch -> Q : ACK Message
+deactivate Orch
+
+== Phase C: Result Retrieval (CQRS Read Path) ==
+UI -> API : GET /api/v1/market-sensing/jobs/{jobId}
+API --> UI : 200 OK { status: COMPLETED, discoveryId }
+UI -> API : GET /api/v1/discoveries/{id}/results/{tab}
+API --> UI : 200 OK (Scoped JSON from Read Replica / Redis / S3)
+
+@enduml
