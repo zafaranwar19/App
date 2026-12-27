@@ -1,0 +1,215 @@
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="dairy_pulse_er" name="ER Diagram">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3400" pageHeight="2200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- CORE & IDENTITY -->
+        <mxCell id="tbl_app_user" value="app_user" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="320" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="au_1" value="id : BIGINT UNSIGNED &lt;&lt;PK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="30" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_2" value="external_auth_sub : VARCHAR(255) &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="52" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_3" value="display_name : VARCHAR(150)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="74" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_4" value="job_title : VARCHAR(120)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="96" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_5" value="is_active : TINYINT(1)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="118" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_6" value="created_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="140" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="au_7" value="updated_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_app_user">
+          <mxGeometry y="162" width="320" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_discovery" value="discovery" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1E293B;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="290" width="320" height="272" as="geometry" />
+        </mxCell>
+        <mxCell id="d_1" value="id : BIGINT UNSIGNED &lt;&lt;PK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="30" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_2" value="organization_id : BIGINT UNSIGNED" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="52" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_3" value="name : VARCHAR(200)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="74" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_4" value="lifecycle_status : VARCHAR(20)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="96" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_5" value="is_draft : TINYINT(1)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="118" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_6" value="row_version : INT UNSIGNED" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="140" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_7" value="created_by_user_id : BIGINT UNSIGNED &lt;&lt;FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="162" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_8" value="updated_by_user_id : BIGINT UNSIGNED &lt;&lt;FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="184" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_9" value="created_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="206" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_10" value="updated_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="228" width="320" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="d_11" value="deleted_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_discovery">
+          <mxGeometry y="250" width="320" height="22" as="geometry" />
+        </mxCell>
+
+        <!-- MASTER TABLES -->
+        <mxCell id="tbl_market" value="market" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="620" width="320" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="m_1" value="id : BIGINT UNSIGNED &lt;&lt;PK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="m_2" value="code : VARCHAR(32) &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="52" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="m_3" value="name : VARCHAR(120) &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="74" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="m_4" value="region_summary : VARCHAR(120)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="96" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="m_5" value="is_active : TINYINT(1)" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="118" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="m_6" value="created_at / updated_at : DATETIME(6)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=8;fontColor=#0F172A;fontSize=11;html=1;" vertex="1" parent="tbl_market"><mxGeometry y="140" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_store_network" value="store_network" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="840" width="320" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sn_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_store_network"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="sn_2" value="store_count_label : VARCHAR(120)" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_store_network"><mxGeometry y="52" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="sn_3" value="is_active, created_at, updated_at" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_store_network"><mxGeometry y="74" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_search_location" value="search_location" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1020" width="320" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="sl_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_search_location"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="sl_2" value="is_regional_roll, is_active, timestamps" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_search_location"><mxGeometry y="52" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_product_category" value="product_category" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1180" width="320" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="pc_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_product_category"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="pc_2" value="description, is_active, timestamps" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_product_category"><mxGeometry y="52" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_product_subcategory" value="product_subcategory" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1340" width="320" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="ps_1" value="id &lt;&lt;PK&gt;&gt;, category_id &lt;&lt;FK,UK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_product_subcategory"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+        <mxCell id="ps_2" value="code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;, is_active" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_product_subcategory"><mxGeometry y="52" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_brand" value="brand" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1500" width="320" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="b_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;, is_suggested" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_brand"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_time_frame" value="time_frame" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1640" width="320" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="tf_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, label &lt;&lt;UK&gt;&gt;, duration_days" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_time_frame"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_business_objective" value="business_objective" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1780" width="320" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="bo_1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, title &lt;&lt;UK&gt;&gt;, is_suggested" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_business_objective"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_keyword" value="keyword" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1920" width="320" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="kw_1" value="id &lt;&lt;PK&gt;&gt;, normalized_term &lt;&lt;UK&gt;&gt;, display_term" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_keyword"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_data_source" value="data_source" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#334155;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="2060" width="320" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_m1" value="id &lt;&lt;PK&gt;&gt;, code &lt;&lt;UK&gt;&gt;, name &lt;&lt;UK&gt;&gt;, source_summary" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_data_source"><mxGeometry y="30" width="320" height="22" as="geometry" /></mxCell>
+
+        <!-- JUNCTION TABLES -->
+        <mxCell id="tbl_discovery_market" value="discovery_market" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="620" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dm_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, market_id &lt;&lt;PK,FK&gt;&gt;, created_at" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_market"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_store_network" value="discovery_store_network" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="840" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dsn_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, store_network_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_store_network"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_search_location" value="discovery_search_location" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1020" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dsl_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, search_location_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_search_location"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_category" value="discovery_category" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1180" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dc_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, category_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_category"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_subcategory" value="discovery_subcategory" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1340" width="340" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="ds_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, subcategory_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_subcategory"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+        <mxCell id="ds_2" value="category_id &lt;&lt;FK&gt;&gt;, created_at" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_subcategory"><mxGeometry y="52" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_brand" value="discovery_brand" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1500" width="340" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="db_1" value="id &lt;&lt;PK&gt;&gt;, discovery_id &lt;&lt;FK&gt;&gt;, brand_id &lt;&lt;FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_brand"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+        <mxCell id="db_2" value="custom_brand_name, source_type, created_at" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_brand"><mxGeometry y="52" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_time_frame" value="discovery_time_frame" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1640" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dtf_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, time_frame_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_time_frame"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_business_objective" value="discovery_business_objective" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1780" width="340" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="dbo_1" value="id &lt;&lt;PK&gt;&gt;, discovery_id &lt;&lt;FK&gt;&gt;, business_objective_id &lt;&lt;FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_business_objective"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+        <mxCell id="dbo_2" value="custom_objective_text, source_type, created_at" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_business_objective"><mxGeometry y="52" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_keyword" value="discovery_keyword" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1920" width="340" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="dk_1" value="id &lt;&lt;PK&gt;&gt;, discovery_id &lt;&lt;FK&gt;&gt;, keyword_id &lt;&lt;FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_keyword"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+        <mxCell id="dk_2" value="custom_keyword_text, source_type, created_at" style="text;strokeColor=#CBD5E1;fillColor=#FFFFFF;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_keyword"><mxGeometry y="52" width="340" height="22" as="geometry" /></mxCell>
+
+        <mxCell id="tbl_discovery_data_source" value="discovery_data_source" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#0F766E;fontColor=#FFFFFF;strokeColor=#1E293B;rounded=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="2060" width="340" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="dds_1" value="discovery_id &lt;&lt;PK,FK&gt;&gt;, data_source_id &lt;&lt;PK,FK&gt;&gt;" style="text;strokeColor=#CBD5E1;fillColor=#F8FAFC;align=left;spacingLeft=8;fontSize=11;html=1;" vertex="1" parent="tbl_discovery_data_source"><mxGeometry y="30" width="340" height="22" as="geometry" /></mxCell>
+
+        <!-- RELATIONSHIPS -->
+        <mxCell id="rel_1" value="created_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_app_user" target="tbl_discovery"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_2" value="updated_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_app_user" target="tbl_discovery"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_3" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_market"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_4" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_market" target="tbl_discovery_market"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_5" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_store_network"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_6" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_store_network" target="tbl_discovery_store_network"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_7" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_search_location"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_8" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_search_location" target="tbl_discovery_search_location"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_9" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_category"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_10" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_product_category" target="tbl_discovery_category"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_11" value="contains" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_product_category" target="tbl_product_subcategory"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_12" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_subcategory"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_13" value="gates (discovery_id, category_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery_category" target="tbl_discovery_subcategory"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_14" value="selected_in (category_id, id)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_product_subcategory" target="tbl_discovery_subcategory"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_15" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_brand"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_16" value="referenced_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_brand" target="tbl_discovery_brand"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_17" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_time_frame"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_18" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_time_frame" target="tbl_discovery_time_frame"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_19" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_business_objective"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_20" value="referenced_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_business_objective" target="tbl_discovery_business_objective"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_21" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_keyword"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_22" value="referenced_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_keyword" target="tbl_discovery_keyword"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_23" value="has" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_discovery" target="tbl_discovery_data_source"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="rel_24" value="selected_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERmany;strokeColor=#475569;" edge="1" parent="1" source="tbl_data_source" target="tbl_discovery_data_source"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

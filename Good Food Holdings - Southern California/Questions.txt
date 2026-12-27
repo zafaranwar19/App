@@ -1,0 +1,30 @@
+Important-0
+Find out what is there and what you are building and how to/how much to modify in the current solution.
+
+
+
+====================================================
+Important-1
+
+https://share.google/aimode/Vv5THFY6YiF0mThj4
+====================================================
+Important-2
+
+https://share.google/aimode/0f958JHFppkemCIz7
+
+https://share.google/aimode/UDEUMTvSs0cgqOPTh
+====================================================
+Important-3
+Flyte
+	how much skill do we have in using Temporal or Flyte [for Machine learning pipelines]? Or,
+	Any Cloud-Native Alternatives to Apache Airflow do we know and have skills in?
+
+If we are doing a POC it [same code] may continue to full fledge ETL + ML pipelines
+====================================================
+Important-4
+
+
+
+
+
+

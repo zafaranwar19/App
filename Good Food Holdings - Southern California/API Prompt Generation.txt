@@ -1,0 +1,86 @@
+I want to design and build backend application for the Single Page App in Java 25 + SpringBoot version 4.2.1 + Postgres. The front-end app has been developed already in ReactJS. Now I am developing backend. Analyze the ReactJS app and develop each API for the front-end ReactJS-app to consume. use api versioning in spring boot when possible. I need following APIs.
+
+1. API for -> dairy store login screen using userName and Password
+2. API for -> Discovery_List Page details. 
+3. API for -> when user clicks -> A plus [+] link-button to create a new discovery. when plus [+] button is clicked, user will see new page new_discovery. API for -> displaying options all multi-select checkboxes.
+4. API for -> data-sources list in multi-select checkbox
+	then there is an option to enter multiple-files in [.xlsx, json, csv formats], then user can go to next page by clicking review button to review or edit all selected options then user sees button at the bottom to "sense the market" which will invoke backend API asynchronously to perform market sensing. The user gets all the checkbox options from the backend API call asynchronously. when user clicks botton to "sense the market" an asynchronous backend API call is made. the connection terminates after a timeout of 60 seconds, a configurable value. After sometime the backend server will respond and user will see a new page with following: tabs trends, signals, root-cause, stock-action, and assortment-plan
+
+
+3. I want you to generate a prompt that I can use to perform above tasks. the prompt will generate instructions on how to refer skills.md and related files while performing above tasks.
+
+
+
+----------------------------------------------------------------------------------------------------------------------
+Architecture or Design prompt generation for backend system:
+
+Context:
+Build a backend system that takes inputs and does transformations and produces output.
+
+
+Dairy Farm store managers want to input data into the UI-app that we will build or implement and deploy in the AWS cloud. The inputs are SKU [Stock Keeping Unit]-master details and its attributes, category, subcategory, markets, store-network, brands, keywords, business objective. This data goes to the backend system built using java version 25 + springboot4 app. The app will populate input data into placeholders in Google Gemini-Prompt and send it to LLM to get summary and other-details of trends then derive signals using these trends data by making another Google-Gemini-API call, similarly it uses trends to find root-cause for the signals, then derives stock-action, and then derives assortment-plan in/as a structured and scoped response. If there is something that cannot be derived from google-gemini API then it invokes ETL-Pipeline Service and ETL-pipeline Service also has Machine learning in it and then the ETL Pipeline Service will return a response to springboot API. The ETL-Pipeline-Service will be built using python fast-API + ML Libraries.
+
+What I want to do?
+I want to design a backend Architecture for the above. use SOLID design principles + plug-and-play architecture + Make the architecture in which I can plug and play components + don't create tight coupling between any components + make the architecture flexible for changes and configurable wherever possible
+
+
+So you need to:
+Analyze understand and draw the best path for the data and instructions to flow through the architectural components? It is not just the flow of data and instructions but how much data and instructions will flow through each point in the architecture? Will there be any bottlenecks here during peek time? Will there be any problems in the future when volume of data at rest increases, volume of data motion increases? Will there be any problems in the future for storing or processing the data? Analyze in depth all patterns in different suitable architectures. Choose a pattern that suits best. Use GOF design patterns, microservices design patterns where possible. Don't just restrict to these pattern. Observe all possible patterns in the architecture and re-invent an architectural pattern if you think is better than the patterns you analyze.
+
+
+Validate your design for quality, security and long term maintainability.
+	
+when there is stress on the system with this architecture, will the system break any components if so how does it break?
+when there is a disaster, some components could fail or not reachable so we may need to move to another datacenter. so calculate all decisions we have to make and come with the best architecture.
+
+Now, I want you to : generate me a prompt that I can use to create a state-of-the-art architecture. your response will generate instructions on how to refer skills.md and related files while performing above tasks [wherever possible]. Give me zipped file that contains all files like skills.md to generate the architecture.
+
+----------------------------------------------------------------------------------------------------------------------
+in Admin screen I will have option to upload store list [100 files 20 MB max size] in excel, .csv format. The store-list will have 3 columns store_number, store_name, store_market_network. These files are streamed to the backend [will be built later] using advanced techniques that you know of [for proof of concept use a mock API and store files in browser cache]. Then I want to see a horizontal line. below the line I will select an available store from the multi-select dropdown list with a small unselect and select-all buttons. I can search the stores in the drop-down list by store_number, store_name and store_market_network. then another separation using another horizontal line. now I will upload master tables like sku_master [sku stands for stock keeping unit in a dairy grocery store] in an excel and/or .csv formats. then I will see a horizontal line. Then I will have a mapping document of data-sources and signals along with optional store_number, store_name and store_market_network columns. This tells user of the app can select a store then a signal for that store that they want to sense market for and using available data-sources for that signal in which market sensing will be done. The data-sources can be social-media Graph API invocation, gemini Graph API invocation, google/yelp/Instagram/TikTok Graph API invocation etc. The user will also see collapsable-and-searchable-table that displays store_number,store_name,signal,data-source mappings
+
+
+to just store this data, what tables do we need? normalize the tables and create an ER diagram using plant uml code? add relationships, constraints, foreign-key and primary-key relationships too in the ER diagram.
+
+----------------------------------------------------------------------------------------------------------------------
+
+
+remove upload option from new discovery screen make a separate admin-screen where I see options to:
+1. upload SKU_master details
+2. upload sources of data
+3. upload signal to source mappings. [have upload options to the left of the screen and cache these mappings in UI cache and display mappings uploaded to the right of upload option as collapsible foldable table with inner horizontal and vertical scroll bars. table will have 4 columns. 1st is SI.No. 2nd is Signal_Name. 3rd is DataSource_Name 4th is whether data has been uploaded for that DataSource_name or not like a checkbox checked if data is uploaded.
+4. upload use-case to signal mappings
+
+
+----------------------------------------------------------------------------------------------------------------------
+
+Implementation prompt:
+
+I want to design backend Architecture so that Single Page App in Java 25 + SpringBoot version 4.2.1 + Postgres + use latest features from Java version 8 to java version 25. Use RxJava where possible in the code + Asynchronous calls where possible + SOLID design principles + plug-and-play architecture + Make the architecture in which I can plug and play components + make the architecture flexible for changes, loose-coupling and configurable wherever possible + 
+
+I want you to generate a prompt that I can use to perform above tasks. the prompt will generate instructions on how to refer skills.md and related files while performing above tasks.
+
+use spring-boot-starter-flyway
+-----------------------------------------------------------------------------------------------------------------------
+
+The front-end app has been developed already in ReactJS. Now I am developing backend. Analyze the ReactJS app and develop each API for the front-end ReactJS-app to consume. use api versioning in spring boot when possible. I need following APIs.
+
+-------------------------------------------------------------------------------------------------
+I am designing ER Diagram. First I will analyze what entities I need to store the following in the database table.
+
+1. discovery_list where each row will have following columns:
+	discovery_id
+	discovery_name
+	discovery_time
+	discovery_user
+	
+2. each discovery details will have the following:
+	
+
+1. An entity for -> dairy store login screen using userName and Password
+2. API for -> Discovery_List Page details. 
+3. API for -> when user clicks -> A plus [+] link-button to create a new discovery. when plus [+] button is clicked, user will see new page new_discovery. API for -> displaying options all multi-select checkboxes.
+4. API for -> data-sources list in multi-select checkbox
+	then there is an option to enter multiple-files in [.xlsx, json, csv formats], then user can go to next page by clicking review button to review or edit all selected options then user sees button at the bottom to "sense the market" which will invoke backend API asynchronously to perform market sensing. The user gets all the checkbox options from the backend API call asynchronously. when user clicks botton to "sense the market" an asynchronous backend API call is made. the connection terminates after a timeout of 60 seconds, a configurable value. After sometime the backend server will respond and user will see a new page with following: tabs trends, signals, root-cause, stock-action, and assortment-plan
+
+
+3. I want you to generate a prompt that I can use to perform above tasks. the prompt will generate instructions on how to refer skills.md and related files while performing above tasks.
