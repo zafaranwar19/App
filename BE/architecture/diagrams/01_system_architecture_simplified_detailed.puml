@@ -1,0 +1,169 @@
+@startuml Dairy_Pulse_System_Architecture_Simplified_Detailed
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 9
+skinparam ArrowFontSize 8
+skinparam ArrowFontColor #000000
+skinparam ArrowColor #000000
+skinparam nodesep 26
+skinparam ranksep 52
+skinparam padding 5
+skinparam packagePadding 10
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+
+actor "Store Manager" as User
+actor "Admin User" as Admin
+
+node "Local Frontend — localhost:5173 (React 19 + TypeScript + Vite)" {
+  [UI Pages & Router\n(Login, Discoveries, Wizard,\nAdmin, Job, 5-Tab Results)] as UIPages
+  [State & Validation\n(AuthProvider, TanStack Query,\nZod Schemas, Session Cache)] as UIState
+  [API Client & Uploader\n(Fetch Wrapper, CSRF Header,\n256KB Chunked Streamer)] as UIClient
+}
+
+node "Local Backend — localhost:8080 (Java 25 + Spring Boot 4)" {
+
+  package "1. Edge Filters & Config" {
+    [Security & Correlation Filter\n(Session Cookie, CSRF, CORS,\nX-Request-Id, ErrorHandler)] as SecFilter
+    [CSG-Pipeline Config Loader\n(csg-pipeline.yaml + Registry)] as CfgLoader
+  }
+
+  package "2. REST Controllers" {
+    [AuthController\n(/api/v1/auth/*)] as AuthCtrl
+    [DiscoveryController\n(/discoveries, /options)] as DiscCtrl
+    [AdminUploadController\n(/admin/store-list, /uploads)] as AdminCtrl
+    [MarketSensingJobController\n(/market-sensing/jobs/*)] as JobCtrl
+    [ResultsController\n(/discoveries/{id}/results/*)] as ResCtrl
+  }
+
+  package "3. Application Services" {
+    [AuthService\n(BCrypt/Argon2, Session)] as AuthSvc
+    [DiscoveryService\n(Validator + Text Normalizer)] as DiscSvc
+    [AdminIngestService\n(Chunk Assemble, SKU/Map)] as AdminSvc
+    [OutboxJobService\n(Idempotent 202 + Poller)] as JobSvc
+    [ResultsReadService\n(CQRS 5-Tab Reader)] as ResSvc
+    [CSG-Pipeline Orchestrator\n(Virtual Threads + 5-Stage DAG)] as Orch
+  }
+
+  package "4. Pipeline Core & Shared Utilities" {
+    [PromptEngine\n(Template Hydrate + Delimit\n+ PiiRedactor Utility)] as Prompt
+    [StageGateEvaluator\n(JsonSchema + Conf. Score\n+ 1-Shot Repair Gate)] as Gate
+    [Shared Utilities\n(FileValidator/SHA-256, Csv/Xlsx\nStream Parser, ErrorEnvelope)] as Utils
+  }
+
+  package "5. Outbound Clients & Adapters" {
+    [FastApiMlClient\n(HTTP Client, 18s Timeout,\nSemaphore Bulkhead)] as MlClient
+    [LocalFileStorageAdapter\n(Disk Port: prompts/,\nartifacts/, uploads/)] as FileAdapter
+    [GeminiRestClient\n(Resilience4j CB, Bulkhead,\nToken Bucket, Backoff)] as GemClient
+  }
+
+  package "6. Persistence Repositories (JPA / JDBC)" {
+    [Admin & Outbox Repos\n(store, sku_master, mapping,\nupload_session, outbox_event)] as AdminRepo
+    [Discovery & Pipeline Repos\n(discovery + 10 junctions\n+ run/stage/prompt tables)] as DiscRepo
+    [Identity & Master Repos\n(app_user + 10 master tables)] as MasterRepo
+  }
+}
+
+node "Local ML Service — localhost:8000 (Python 3.12 + FastAPI)" {
+  [FastAPI Router\n(/healthz, /ml/v1/stages/*)] as FaRouter
+  [Pydantic Schemas &\nETL Loader (Pandas/Polars)] as FaETL
+  [ML / ILP Workers\n(Forecast, Anomaly, Causal,\nReplenishment, Assortment)] as FaML
+}
+
+cloud "External AI (HTTPS)" {
+  [Google Gemini API\n(Flash 2.5 / Pro 2.5\nvia GEMINI_API_KEY)] as Gemini
+}
+
+node "Local Storage & Logs (Laptop / Docker)" {
+  database "PostgreSQL 16\n(localhost:5432)\n22 ER + 8 Ext. Tables" as DB
+  database "Local File System\n(./data/prompts, ./artifacts,\n./data/uploads)" as Disk
+  [Structured JSON Logs\n(Console + ./logs/\ndairy-pulse.log)] as Logs
+}
+
+' === Frontend (horizontal compact flow) ===
+User -down-> UIPages : "1. Open UI"
+Admin -down-> UIPages : "2. Open /admin"
+UIPages -right-> UIState : "3. Query / validate"
+UIState -right-> UIClient : "4. Build HTTP / chunks"
+UIClient -down-> SecFilter : "5. /api/v1/* (cookie+CSRF)"
+
+' === Filters -> Controllers ===
+SecFilter -down-> AuthCtrl : "6a. Auth"
+SecFilter -down-> DiscCtrl : "6b. CRUD"
+SecFilter -down-> AdminCtrl : "6c. Upload"
+SecFilter -down-> JobCtrl : "6d. Job/Poll"
+SecFilter -down-> ResCtrl : "6e. Results"
+
+' === Controllers -> Services ===
+AuthCtrl -down-> AuthSvc : "7a"
+DiscCtrl -down-> DiscSvc : "7b"
+AdminCtrl -down-> AdminSvc : "7c"
+JobCtrl -down-> JobSvc : "7d"
+ResCtrl -down-> ResSvc : "7e"
+
+' === Services -> Utilities / Repos / Orchestrator ===
+AdminSvc -down-> Utils : "8. Magic bytes, SHA-256, parse"
+AdminSvc -down-> FileAdapter : "9. Save raw file"
+AdminSvc -down-> AdminRepo : "10. Upsert store/SKU/map"
+AuthSvc -down-> MasterRepo : "11. Verify user"
+DiscSvc -down-> MasterRepo : "12. Read master opts"
+DiscSvc -down-> DiscRepo : "13. TX save discovery"
+JobSvc -down-> DiscRepo : "14. TX run + 202"
+JobSvc -down-> AdminRepo : "15. Write outbox_event"
+JobSvc -down-> Orch : "16. Poll + dispatch (VT)"
+CfgLoader -right-> Orch : "17. Hot DAG config"
+
+' === 5-Stage Pipeline ===
+Orch -down-> Prompt : "18. Hydrate + redact"
+Prompt -down-> FileAdapter : "19. Load template"
+Orch -down-> GemClient : "20. Stage call"
+GemClient -right-> Gemini : "21. HTTPS JSON"
+Orch -down-> Gate : "22. Validate + score"
+Gate -down-> FileAdapter : "23. Save stage JSON"
+Gate -down-> DiscRepo : "24. UPSERT audit"
+
+' === Fallback ML ===
+Gate -down-> MlClient : "25. Fallback/hybrid"
+MlClient -down-> FaRouter : "26. POST /ml/v1/*"
+FaRouter -right-> FaETL : "27. Load features"
+FaETL -down-> Disk : "28. Read CSV/Parquet"
+FaETL -right-> FaML : "29. Run ML/ILP"
+
+' === Results + Storage + Logs ===
+ResSvc -down-> FileAdapter : "30. Read tab JSON"
+FileAdapter -down-> Disk : "31. Disk I/O"
+MasterRepo -down-> DB : "32a. SQL"
+DiscRepo -down-> DB : "32b. SQL"
+AdminRepo -down-> DB : "32c. SQL"
+SecFilter -right..> Logs : "33. Redacted JSON logs"
+
+@enduml
