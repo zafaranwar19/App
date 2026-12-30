@@ -1,0 +1,12 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.env
+.env.local
+logs/
+data/uploads/
+data/artifacts/
+*.log
+*.iml
+.idea/
+.vscode/

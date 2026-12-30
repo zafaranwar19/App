@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-ensure-dairy-farm-schema
+      author: dairy-pulse
+      comment: Verify target schema dairy_farm exists (no Docker; runs against local PostgreSQL)
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: CREATE SCHEMA IF NOT EXISTS dairy_farm;

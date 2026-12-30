@@ -1,0 +1,21 @@
+# Local development profile — HTTP localhost only (never enable in production)
+app:
+  auth:
+    # Disabled ONLY on http://localhost; keep true in HTTPS environments
+    cookie-secure: false
+    cookie-same-site: Lax
+    allowed-origins:
+      - http://localhost:5173
+    dev-seed:
+      enabled: ${DEV_SEED_ENABLED:false}
+      organization-id: ${DEV_SEED_ORG_ID:1}
+      username: ${DEV_SEED_USERNAME:dairy.analyst}
+      password: ${DEV_SEED_PASSWORD:}
+      display-name: ${DEV_SEED_DISPLAY_NAME:Dairy Analyst}
+      job-title: ${DEV_SEED_JOB_TITLE:Dairy Store Analyst}
+      role: ${DEV_SEED_ROLE:ANALYST}
+
+logging:
+  level:
+    com.dairypulse: INFO
+    liquibase: INFO

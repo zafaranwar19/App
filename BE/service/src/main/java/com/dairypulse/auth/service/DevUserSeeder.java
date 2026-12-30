@@ -1,0 +1,76 @@
+package com.dairypulse.auth.service;
+
+import com.dairypulse.auth.config.AuthProperties;
+import com.dairypulse.auth.domain.AppUser;
+import com.dairypulse.auth.repo.AppUserRepository;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Local dev-only user seeder. Password MUST be supplied via DEV_SEED_PASSWORD environment variable;
+ * plaintext passwords are never hardcoded in SQL migrations or source code.
+ */
+@Component
+@Profile("dev")
+public class DevUserSeeder implements ApplicationRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DevUserSeeder.class);
+
+    private final AuthProperties authProperties;
+    private final AppUserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public DevUserSeeder(
+            AuthProperties authProperties,
+            AppUserRepository userRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.authProperties = authProperties;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+        AuthProperties.DevSeedProperties seed = authProperties.devSeed();
+        if (seed == null || !seed.enabled()) {
+            return;
+        }
+        if (seed.password() == null || seed.password().isBlank()) {
+            log.warn("dev_seed_skipped reason=missing_DEV_SEED_PASSWORD");
+            return;
+        }
+        if (userRepository.existsByUsernameIgnoreCase(seed.username())) {
+            log.info("dev_seed_skipped reason=already_exists username={}", seed.username());
+            return;
+        }
+
+        List<String> permissions = List.of(
+                "DISCOVERY_READ",
+                "DISCOVERY_WRITE",
+                "JOB_SUBMIT",
+                "RESULTS_READ",
+                "ADMIN_UPLOAD"
+        );
+        AppUser user = new AppUser(
+                seed.organizationId(),
+                "local-dev:" + seed.username(),
+                seed.username(),
+                passwordEncoder.encode(seed.password()),
+                seed.displayName(),
+                seed.jobTitle(),
+                seed.role(),
+                permissions
+        );
+        userRepository.save(user);
+        log.info("dev_seed_created username={} role={} orgId={}", seed.username(), seed.role(), seed.organizationId());
+    }
+}
