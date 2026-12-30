@@ -3,3 +3,9 @@ databaseChangeLog:
       file: db/changelog/001-baseline.yaml
   - include:
       file: db/changelog/002-core-identity-and-discovery.yaml
+  - include:
+      file: db/changelog/003-master-reference-tables.yaml
+  - include:
+      file: db/changelog/004-discovery-junction-tables.yaml
+  - include:
+      file: db/changelog/005-seed-reference-data.yaml

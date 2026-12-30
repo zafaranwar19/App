@@ -6,11 +6,16 @@ Phase 1 implementation of the simplified localhost architecture:
 - **Migrations:** Liquibase (`db/changelog/db.changelog-master.yaml`, idempotent `MARK_RAN` preconditions)
 - **Logging:** Structured JSON (Logstash format) to console + `./logs/dairy-pulse.log`
 
-## Implemented Phase 1 Endpoints
+## Implemented Endpoints (Phases 1–2)
 - `GET /actuator/health` — Public health check (confirms PostgreSQL connectivity)
 - `POST /api/v1/auth/login` — BCrypt verification; sets `HttpOnly` `DP_SESSION` cookie + `XSRF-TOKEN` cookie
 - `GET /api/v1/auth/session` — Validates active server-side session
 - `POST /api/v1/auth/logout` — Revokes session and clears cookies (`204 No Content`)
+- `GET /api/v1/discovery-options` — Active master reference options across all 10 tables (incl. `parentCategoryId`)
+- `GET /api/v1/discoveries` — Paginated, filtered, allowlisted-sort discovery list (org-scoped)
+- `POST /api/v1/discoveries` — Atomic draft creation across `discovery` + all 10 junctions (open-ended normalization + composite FK parent-category gate)
+- `GET /api/v1/discoveries/{discoveryId}` — Full discovery detail (org-scoped)
+- `PUT /api/v1/discoveries/{discoveryId}` — Optimistic-locked draft update (`409 VERSION_CONFLICT` on stale version)
 
 ## Environment Setup (No Secrets in Git)
 ```powershell
@@ -32,8 +37,8 @@ gradle test
 gradle bootRun
 ```
 
-## Connect React UI (`localhost:5173` → `localhost:8080`)
-`UI/vite.config.ts` proxies `/api/v1` to `http://localhost:8080`. Create gitignored `UI/.env.local` with:
+## Connect React UI (`localhost:5173` → `localhost:8081`)
+`UI/vite.config.ts` proxies `/api/v1` to `http://localhost:8081`. Create gitignored `UI/.env.development.local` with (note: `.env.local` is overridden by `.env.development` in Vite):
 ```env
 VITE_ENABLE_MOCK_API=false
 ```

@@ -3,7 +3,9 @@ package com.dairypulse.auth.service;
 import com.dairypulse.auth.config.AuthProperties;
 import com.dairypulse.auth.domain.AppUser;
 import com.dairypulse.auth.repo.AppUserRepository;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -49,39 +51,64 @@ public class DevUserSeeder implements ApplicationRunner {
             return;
         }
 
-        userRepository.existsByUsernameIgnoreCase(seed.username())
-                .flatMap(exists -> {
-                    if (exists) {
-                        log.info("dev_seed_skipped reason=already_exists username={}", seed.username());
+        userRepository.findByUsernameIgnoreCase(seed.username())
+                .map(Optional::of)
+                .defaultIfEmpty(Optional.empty())
+                .flatMap(opt -> opt
+                        .map(existing -> syncPasswordIfChanged(existing, seed))
+                        .orElseGet(() -> createDevUser(seed)))
+                .block();
+    }
+
+    private Mono<Void> syncPasswordIfChanged(AppUser existing, AuthProperties.DevSeedProperties seed) {
+        if (!existing.isActive()) {
+            log.warn("dev_seed_user_inactive username={} id={}", existing.getUsername(), existing.getId());
+        }
+        return Mono.fromCallable(() -> passwordEncoder.matches(seed.password(), existing.getPasswordHash()))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(matches -> {
+                    if (Boolean.TRUE.equals(matches)) {
+                        log.info("dev_seed_skipped reason=already_in_sync username={}", seed.username());
                         return Mono.empty();
                     }
                     return Mono.fromCallable(() -> passwordEncoder.encode(seed.password()))
                             .subscribeOn(Schedulers.boundedElastic())
-                            .flatMap(hash -> {
-                                List<String> permissions = List.of(
-                                        "DISCOVERY_READ",
-                                        "DISCOVERY_WRITE",
-                                        "JOB_SUBMIT",
-                                        "RESULTS_READ",
-                                        "ADMIN_UPLOAD"
-                                );
-                                AppUser user = new AppUser(
-                                        seed.organizationId(),
-                                        "local-dev:" + seed.username(),
-                                        seed.username(),
-                                        hash,
-                                        seed.displayName(),
-                                        seed.jobTitle(),
-                                        seed.role(),
-                                        permissions
-                                );
-                                return userRepository.save(user);
-                            })
-                            .doOnNext(u -> log.info(
-                                    "dev_seed_created username={} role={} orgId={}",
-                                    u.getUsername(), u.getRole(), u.getOrganizationId()
-                            ));
+                            .flatMap(hash -> userRepository.updatePasswordHash(existing.getId(), hash, Instant.now()))
+                            .doOnNext(updated -> log.info(
+                                    "dev_seed_password_synced username={} orgId={}",
+                                    existing.getUsername(), existing.getOrganizationId()
+                            ))
+                            .then();
+                });
+    }
+
+    private Mono<Void> createDevUser(AuthProperties.DevSeedProperties seed) {
+        return Mono.fromCallable(() -> passwordEncoder.encode(seed.password()))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(hash -> {
+                    List<String> permissions = List.of(
+                            "DISCOVERY_READ",
+                            "DISCOVERY_WRITE",
+                            "JOB_SUBMIT",
+                            "RESULTS_READ",
+                            "ADMIN_UPLOAD"
+                    );
+                    AppUser user = new AppUser(
+                            seed.organizationId(),
+                            "local-dev:" + seed.username(),
+                            seed.username(),
+                            hash,
+                            seed.displayName(),
+                            seed.jobTitle(),
+                            seed.role(),
+                            permissions
+                    );
+                    return userRepository.save(user);
                 })
-                .block();
+                .doOnNext(u -> log.info(
+                        "dev_seed_created username={} role={} orgId={}",
+                        u.getUsername(), u.getRole(), u.getOrganizationId()
+                ))
+                .then();
     }
 }

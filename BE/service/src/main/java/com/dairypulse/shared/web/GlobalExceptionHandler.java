@@ -1,6 +1,7 @@
 package com.dairypulse.shared.web;
 
 import com.dairypulse.auth.service.SessionAuthException;
+import com.dairypulse.discovery.service.DiscoveryDomainException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +64,21 @@ public class GlobalExceptionHandler {
     ) {
         return Mono.just(ResponseEntity.status(ex.getStatus()).body(
                 ErrorEnvelope.of(ex.getCode(), ex.getMessage(), RequestCorrelationFilter.requestIdFrom(exchange))
+        ));
+    }
+
+    @ExceptionHandler(DiscoveryDomainException.class)
+    public Mono<ResponseEntity<ErrorEnvelope>> handleDiscoveryDomain(
+            DiscoveryDomainException ex,
+            ServerWebExchange exchange
+    ) {
+        return Mono.just(ResponseEntity.status(ex.getStatus()).body(
+                ErrorEnvelope.of(
+                        ex.getCode(),
+                        ex.getMessage(),
+                        RequestCorrelationFilter.requestIdFrom(exchange),
+                        ex.getDetails()
+                )
         ));
     }
 

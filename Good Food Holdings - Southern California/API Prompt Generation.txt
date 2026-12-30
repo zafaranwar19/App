@@ -1,13 +1,14 @@
-I want to design and build backend application for the Single Page App in Java 25 + SpringBoot version 4.2.1 + Postgres. The front-end app has been developed already in ReactJS. Now I am developing backend. Analyze the ReactJS app and develop each API for the front-end ReactJS-app to consume. use api versioning in spring boot when possible. I need following APIs.
+I want to design and build backend application for the Single Page App in Java 25 + SpringBoot version 4.2.1 + Postgres. The front-end app has been developed already in ReactJS. Now I am developing backend. Analyze the ReactJS app and develop each API for the front-end ReactJS-app to consume. use api versioning in spring boot when possible. Analyze the ER-Diagram attached as .puml code and understand what APIs are needed. for example: I may need following APIs.
 
 1. API for -> dairy store login screen using userName and Password
 2. API for -> Discovery_List Page details. 
 3. API for -> when user clicks -> A plus [+] link-button to create a new discovery. when plus [+] button is clicked, user will see new page new_discovery. API for -> displaying options all multi-select checkboxes.
 4. API for -> data-sources list in multi-select checkbox
+
 	then there is an option to enter multiple-files in [.xlsx, json, csv formats], then user can go to next page by clicking review button to review or edit all selected options then user sees button at the bottom to "sense the market" which will invoke backend API asynchronously to perform market sensing. The user gets all the checkbox options from the backend API call asynchronously. when user clicks botton to "sense the market" an asynchronous backend API call is made. the connection terminates after a timeout of 60 seconds, a configurable value. After sometime the backend server will respond and user will see a new page with following: tabs trends, signals, root-cause, stock-action, and assortment-plan
 
 
-3. I want you to generate a prompt that I can use to perform above tasks. the prompt will generate instructions on how to refer skills.md and related files while performing above tasks.
+3. I want you to generate a master prompt that I can use to perform above tasks. the prompt will generate instructions on how to refer skills.md and related files while performing above tasks.
 
 
 
@@ -34,6 +35,16 @@ when there is stress on the system with this architecture, will the system break
 when there is a disaster, some components could fail or not reachable so we may need to move to another datacenter. so calculate all decisions we have to make and come with the best architecture.
 
 Now, I want you to : generate me a prompt that I can use to create a state-of-the-art architecture. your response will generate instructions on how to refer skills.md and related files while performing above tasks [wherever possible]. Give me zipped file that contains all files like skills.md to generate the architecture.
+----------------------------------------------------------------------------------------------------------------------
+Number each step of the sequence in System_Architecture diagram until the end. Specify what data will flow and why in each step and what happens in each step and why a particular component exists.
+----------------------------------------------------------------------------------------------------------------------
+Analyze App folder and please work on the below points.
+1) can you create jira tasks for the database implementation: Title, Detailed-Description, any attachments, acceptance-criteria and organize them as to which ones to start first, by analyzing the dependencies.
+2) can you create jira tasks for the backend implementation: Title, Detailed-Description, any attachments, acceptance-criteria and organize them as to which ones to start first, by analyzing the dependencies.
+3) can you create jira tasks for the front implementation: Title, Detailed-Description, any attachments, acceptance-criteria and organize them as to which ones to start first, by analyzing the dependencies.
+
+4) can you organize the above into feature by feature delivery meaning each working-day I want one feature end to end developed so this feature touches upon database, UI, backend architecture implementations. I want all the implementation to complete in 10 working days including testing. So plan accordingly.
+----------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------
 in Admin screen I will have option to upload store list [100 files 20 MB max size] in excel, .csv format. The store-list will have 3 columns store_number, store_name, store_market_network. These files are streamed to the backend [will be built later] using advanced techniques that you know of [for proof of concept use a mock API and store files in browser cache]. Then I want to see a horizontal line. below the line I will select an available store from the multi-select dropdown list with a small unselect and select-all buttons. I can search the stores in the drop-down list by store_number, store_name and store_market_network. then another separation using another horizontal line. now I will upload master tables like sku_master [sku stands for stock keeping unit in a dairy grocery store] in an excel and/or .csv formats. then I will see a horizontal line. Then I will have a mapping document of data-sources and signals along with optional store_number, store_name and store_market_network columns. This tells user of the app can select a store then a signal for that store that they want to sense market for and using available data-sources for that signal in which market sensing will be done. The data-sources can be social-media Graph API invocation, gemini Graph API invocation, google/yelp/Instagram/TikTok Graph API invocation etc. The user will also see collapsable-and-searchable-table that displays store_number,store_name,signal,data-source mappings

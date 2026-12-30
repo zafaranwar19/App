@@ -9,7 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api/v1": {
-        target: "http://localhost:8080",
+        target: "http://localhost:8081",
         changeOrigin: false,
       },
     },

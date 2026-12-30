@@ -1,0 +1,106 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-seed-reference-data
+      author: dairy-pulse
+      comment: Idempotent dairy master reference data matching UI mock-data.ts parity
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: |
+              INSERT INTO dairy_farm.market (code, name, region_summary) VALUES
+                ('MKT-NE', 'Northeast US', 'NY, MA, PA, NJ, CT'),
+                ('MKT-MW', 'Midwest US', 'IL, OH, MI, MN, WI'),
+                ('MKT-SE', 'Southeast US', 'FL, GA, NC, VA, TN'),
+                ('MKT-SW', 'Southwest US', 'TX, AZ, CO, NM'),
+                ('MKT-WC', 'West Coast US', 'CA, WA, OR')
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.product_category (code, name, description) VALUES
+                ('CAT-MILK', 'Fluid Milk', 'Whole, 2%, skim, lactose-free, organic'),
+                ('CAT-YOGURT', 'Yogurt & Cultured', 'Greek, skyr, kefir, drinkable'),
+                ('CAT-CHEESE', 'Cheese', 'Artisan, cheddar, mozzarella, specialty'),
+                ('CAT-BUTTER', 'Butter & Spreads', 'Cultured, grass-fed, whipped'),
+                ('CAT-ALT', 'Plant-Based Dairy', 'Oat, almond, soy, cultured alternatives')
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.product_subcategory (category_id, code, name)
+              SELECT c.id, v.code, v.name
+              FROM (VALUES
+                ('CAT-MILK', 'SUB-WHOLE', 'Whole & Pasture-Raised Milk'),
+                ('CAT-MILK', 'SUB-LACTOSE', 'Lactose-Free Milk'),
+                ('CAT-MILK', 'SUB-FLAVORED', 'Flavored & Protein Milk'),
+                ('CAT-YOGURT', 'SUB-GREEK', 'High-Protein Greek Yogurt'),
+                ('CAT-YOGURT', 'SUB-KEFIR', 'Kefir & Probiotic Drinks'),
+                ('CAT-YOGURT', 'SUB-SKYR', 'Icelandic Skyr'),
+                ('CAT-CHEESE', 'SUB-ARTISAN', 'Artisan & Farmstead Cheese'),
+                ('CAT-CHEESE', 'SUB-SHREDDED', 'Everyday Shredded & Sliced'),
+                ('CAT-CHEESE', 'SUB-SNACK', 'Snacking Cheese Packs'),
+                ('CAT-BUTTER', 'SUB-GRASSFED', 'Grass-Fed Block Butter'),
+                ('CAT-BUTTER', 'SUB-SPREAD', 'Spreadables & Blends'),
+                ('CAT-ALT', 'SUB-OAT', 'Oat Milk & Barista Blends'),
+                ('CAT-ALT', 'SUB-ALMOND', 'Almond & Nut Beverages')
+              ) AS v(cat_code, code, name)
+              JOIN dairy_farm.product_category c ON c.code = v.cat_code
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.store_network (code, name, store_count_label) VALUES
+                ('NET-FLAGSHIP', 'Flagship Urban Grocers', '42 high-footfall stores'),
+                ('NET-SUBURB', 'Suburban Supermarkets', '128 full-format stores'),
+                ('NET-EXPRESS', 'Express Convenience', '96 compact dairy coolers'),
+                ('NET-CLUB', 'Bulk & Cold-Chain Club', '18 multi-pack locations')
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.time_frame (code, label, duration_days) VALUES
+                ('LAST_30_DAYS', 'Last 30 Days', 30),
+                ('LAST_26_WEEKS', 'Last 26 Weeks', 182),
+                ('LAST_52_WEEKS', 'Last 52 Weeks', 364)
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.business_objective (code, title, is_suggested) VALUES
+                ('OBJ-SHARE', 'Grow Category Share', TRUE),
+                ('OBJ-ASSORTMENT', 'Optimize Assortment', TRUE),
+                ('OBJ-OOS', 'Reduce Out-of-Stock Risk', TRUE),
+                ('OBJ-OVERSTOCK', 'Reduce Overstock', TRUE),
+                ('OBJ-MARGIN', 'Defend Margin', TRUE),
+                ('OBJ-LAUNCH', 'Launch New SKUs', TRUE),
+                ('OBJ-VELOCITY', 'Improve Shelf Velocity', TRUE)
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.brand (code, name, is_suggested) VALUES
+                ('BRD-MEADOW', 'MeadowPure Farms', TRUE),
+                ('BRD-ALPINE', 'Alpine Peak Creamery', TRUE),
+                ('BRD-VALLEY', 'Green Valley Organic', TRUE),
+                ('BRD-NORDIC', 'Nordic Spoon', TRUE),
+                ('BRD-HERITAGE', 'Heritage Pasture', TRUE),
+                ('BRD-OATLYNE', 'OatLyne Naturals', TRUE),
+                ('BRD-PRIVATE', 'Store Private Label', TRUE)
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.keyword (normalized_term, display_term, is_suggested) VALUES
+                ('high-protein', 'high-protein', TRUE),
+                ('lactose-free', 'lactose-free', TRUE),
+                ('grass-fed', 'grass-fed', TRUE),
+                ('low-sugar', 'low-sugar', TRUE),
+                ('probiotic', 'probiotic', TRUE),
+                ('a2 milk', 'A2 milk', TRUE),
+                ('barista oat', 'barista oat', TRUE),
+                ('usda organic', 'USDA organic', TRUE)
+              ON CONFLICT (normalized_term) DO NOTHING;
+
+              INSERT INTO dairy_farm.data_source (code, name, source_summary) VALUES
+                ('DS-POS', 'Point-of-Sale Scanner Feed', 'Daily SKU transactions'),
+                ('DS-INV', 'Cold-Chain Inventory Ledger', 'Store DC on-hand & shrink'),
+                ('DS-LOYALTY', 'Loyalty Basket Analytics', 'Repeat & substitution rates'),
+                ('DS-PRICE', 'Competitive Price Tracker', 'Weekly regional shelf audits'),
+                ('DS-SOCIAL', 'Consumer Trend & Search Signals', 'Emerging dietary attributes')
+              ON CONFLICT (code) DO NOTHING;
+
+              INSERT INTO dairy_farm.search_location (code, name, is_regional_roll) VALUES
+                ('LOC-REGIONAL', 'All Selected Markets (Regional)', TRUE),
+                ('LOC-BOSTON', 'Greater Boston Metro', FALSE),
+                ('LOC-NYC', 'New York Tri-State', FALSE),
+                ('LOC-CHICAGO', 'Chicagoland Corridor', FALSE),
+                ('LOC-SFBAY', 'San Francisco Bay Area', FALSE),
+                ('LOC-AUSTIN', 'Austin & Central Texas', FALSE),
+                ('LOC-ATLANTA', 'Metro Atlanta', FALSE)
+              ON CONFLICT (code) DO NOTHING;
