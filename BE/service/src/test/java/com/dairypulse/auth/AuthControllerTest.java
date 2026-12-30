@@ -136,7 +136,8 @@ class AuthControllerTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.user.displayName").isEqualTo("Dairy Analyst");
+                .jsonPath("$.user.displayName").isEqualTo("Dairy Analyst")
+                .jsonPath("$.csrfToken").doesNotExist();
     }
 
     @Test

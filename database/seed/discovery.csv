@@ -1,0 +1,101 @@
+organization_id,name,lifecycle_status,is_draft,row_version,created_by_user_id,updated_by_user_id,created_at,updated_at
+1,Q4 Fresh Milk Growth — Northeast,COMPLETED,false,1,1,1,2026-10-15T08:00:00.000Z,2026-10-15T09:00:00.000Z
+1,High-Protein Greek Yogurt Assortment,COMPLETED,false,1,1,1,2026-10-16T00:00:00.000Z,2026-10-16T02:00:00.000Z
+1,Holiday Artisan Cheese Stock Risk,RUNNING,false,1,1,1,2026-10-16T16:00:00.000Z,2026-10-16T19:00:00.000Z
+1,Plant-Based Oat Milk Pricing Review,FAILED,false,1,1,1,2026-10-17T08:00:00.000Z,2026-10-17T12:00:00.000Z
+1,Organic Butter Seasonal Replenishment,COMPLETED,false,1,1,1,2026-10-18T00:00:00.000Z,2026-10-18T05:00:00.000Z
+1,Lactose-Free Dairy Expansion — Urban,COMPLETED,false,1,1,1,2026-10-18T16:00:00.000Z,2026-10-18T22:00:00.000Z
+1,Summer Greek Yogurt Promo Lift — Orange County #7,ACCEPTED,false,1,1,1,2026-10-19T08:00:00.000Z,2026-10-19T09:00:00.000Z
+1,Back-to-School Greek Yogurt New SKU Launch — San Diego Basin #8,DRAFT,true,1,1,1,2026-10-20T00:00:00.000Z,2026-10-20T02:00:00.000Z
+1,Q1 Greek Yogurt Overstock Review — Inland Empire #9,DRAFT,true,1,1,1,2026-10-20T16:00:00.000Z,2026-10-20T19:00:00.000Z
+1,Q2 Greek Yogurt Substitution Shift — Ventura Coast #10,FAILED,false,1,1,1,2026-10-21T08:00:00.000Z,2026-10-21T12:00:00.000Z
+1,Q3 Kefir Drinks Demand Surge — Santa Barbara #11,CANCELLED,false,1,1,1,2026-10-22T00:00:00.000Z,2026-10-22T05:00:00.000Z
+1,Q4 Kefir Drinks Assortment Gap — Central Valley North #12,COMPLETED,false,1,1,1,2026-10-22T16:00:00.000Z,2026-10-22T22:00:00.000Z
+1,Holiday Kefir Drinks Out-of-Stock Risk — Central Valley South #13,COMPLETED,false,1,1,1,2026-10-23T08:00:00.000Z,2026-10-23T09:00:00.000Z
+1,Spring Kefir Drinks Margin Defense — Bay Area East #14,COMPLETED,false,1,1,1,2026-10-24T00:00:00.000Z,2026-10-24T02:00:00.000Z
+1,Summer Kefir Drinks Price Elasticity — Silicon Valley #15,COMPLETED,false,1,1,1,2026-10-24T16:00:00.000Z,2026-10-24T19:00:00.000Z
+1,Back-to-School Artisan Cheese Shelf Velocity — North Bay Wine Country #16,RUNNING,false,1,1,1,2026-10-25T08:00:00.000Z,2026-10-25T12:00:00.000Z
+1,Q1 Artisan Cheese Promo Lift — Sacramento Valley #17,QUEUED,false,1,1,1,2026-10-26T00:00:00.000Z,2026-10-26T05:00:00.000Z
+1,Q2 Artisan Cheese New SKU Launch — Monterey Peninsula #18,ACCEPTED,false,1,1,1,2026-10-26T16:00:00.000Z,2026-10-26T22:00:00.000Z
+1,Q3 Artisan Cheese Overstock Review — Puget Sound #19,DRAFT,true,1,1,1,2026-10-27T08:00:00.000Z,2026-10-27T09:00:00.000Z
+1,Q4 Artisan Cheese Substitution Shift — Willamette Valley #20,DRAFT,true,1,1,1,2026-10-28T00:00:00.000Z,2026-10-28T02:00:00.000Z
+1,Holiday Grass-Fed Butter Demand Surge — Spokane Basin #21,FAILED,false,1,1,1,2026-10-28T16:00:00.000Z,2026-10-28T19:00:00.000Z
+1,Spring Grass-Fed Butter Assortment Gap — Boise Treasure Valley #22,CANCELLED,false,1,1,1,2026-10-29T08:00:00.000Z,2026-10-29T12:00:00.000Z
+1,Summer Grass-Fed Butter Out-of-Stock Risk — Salt Lake Metro #23,COMPLETED,false,1,1,1,2026-10-30T00:00:00.000Z,2026-10-30T05:00:00.000Z
+1,Back-to-School Grass-Fed Butter Margin Defense — Front Range Denver #24,COMPLETED,false,1,1,1,2026-10-30T16:00:00.000Z,2026-10-30T22:00:00.000Z
+1,Q1 Grass-Fed Butter Price Elasticity — Boulder Foothills #25,COMPLETED,false,1,1,1,2026-10-31T08:00:00.000Z,2026-10-31T09:00:00.000Z
+1,Q2 Oat Milk Shelf Velocity — Colorado Springs #26,COMPLETED,false,1,1,1,2026-11-01T00:00:00.000Z,2026-11-01T02:00:00.000Z
+1,Q3 Oat Milk Promo Lift — Phoenix Valley #27,RUNNING,false,1,1,1,2026-11-01T16:00:00.000Z,2026-11-01T19:00:00.000Z
+1,Q4 Oat Milk New SKU Launch — Tucson Basin #28,QUEUED,false,1,1,1,2026-11-02T08:00:00.000Z,2026-11-02T12:00:00.000Z
+1,Holiday Oat Milk Overstock Review — Albuquerque Metro #29,ACCEPTED,false,1,1,1,2026-11-03T00:00:00.000Z,2026-11-03T05:00:00.000Z
+1,Spring Oat Milk Substitution Shift — El Paso Borderland #30,DRAFT,true,1,1,1,2026-11-03T16:00:00.000Z,2026-11-03T22:00:00.000Z
+1,Summer A2 Milk Demand Surge — Dallas-Fort Worth #31,DRAFT,true,1,1,1,2026-11-04T08:00:00.000Z,2026-11-04T09:00:00.000Z
+1,Back-to-School A2 Milk Assortment Gap — Houston Gulf Coast #32,FAILED,false,1,1,1,2026-11-05T00:00:00.000Z,2026-11-05T02:00:00.000Z
+1,Q1 A2 Milk Out-of-Stock Risk — Austin Hill Country #33,CANCELLED,false,1,1,1,2026-11-05T16:00:00.000Z,2026-11-05T19:00:00.000Z
+1,Q2 A2 Milk Margin Defense — San Antonio Metro #34,COMPLETED,false,1,1,1,2026-11-06T08:00:00.000Z,2026-11-06T12:00:00.000Z
+1,Q3 A2 Milk Price Elasticity — Rio Grande Valley #35,COMPLETED,false,1,1,1,2026-11-07T00:00:00.000Z,2026-11-07T05:00:00.000Z
+1,Q4 Icelandic Skyr Shelf Velocity — Oklahoma City #36,COMPLETED,false,1,1,1,2026-11-07T16:00:00.000Z,2026-11-07T22:00:00.000Z
+1,Holiday Icelandic Skyr Promo Lift — Tulsa Green Country #37,COMPLETED,false,1,1,1,2026-11-08T08:00:00.000Z,2026-11-08T09:00:00.000Z
+1,Spring Icelandic Skyr New SKU Launch — Kansas City Metro #38,RUNNING,false,1,1,1,2026-11-09T00:00:00.000Z,2026-11-09T02:00:00.000Z
+1,Summer Icelandic Skyr Overstock Review — St. Louis Gateway #39,QUEUED,false,1,1,1,2026-11-09T16:00:00.000Z,2026-11-09T19:00:00.000Z
+1,Back-to-School Icelandic Skyr Substitution Shift — Omaha Plains #40,ACCEPTED,false,1,1,1,2026-11-10T08:00:00.000Z,2026-11-10T12:00:00.000Z
+1,Q1 Snacking Cheese Demand Surge — Des Moines Heartland #41,DRAFT,true,1,1,1,2026-11-11T00:00:00.000Z,2026-11-11T05:00:00.000Z
+1,Q2 Snacking Cheese Assortment Gap — Twin Cities Metro #42,DRAFT,true,1,1,1,2026-11-11T16:00:00.000Z,2026-11-11T22:00:00.000Z
+1,Q3 Snacking Cheese Out-of-Stock Risk — Milwaukee Lakefront #43,FAILED,false,1,1,1,2026-11-12T08:00:00.000Z,2026-11-12T09:00:00.000Z
+1,Q4 Snacking Cheese Margin Defense — Madison Driftless #44,CANCELLED,false,1,1,1,2026-11-13T00:00:00.000Z,2026-11-13T02:00:00.000Z
+1,Holiday Snacking Cheese Price Elasticity — Green Bay Fox Valley #45,COMPLETED,false,1,1,1,2026-11-13T16:00:00.000Z,2026-11-13T19:00:00.000Z
+1,Spring Lactose-Free Milk Shelf Velocity — Chicagoland North #46,COMPLETED,false,1,1,1,2026-11-14T08:00:00.000Z,2026-11-14T12:00:00.000Z
+1,Summer Lactose-Free Milk Promo Lift — Chicagoland South #47,COMPLETED,false,1,1,1,2026-11-15T00:00:00.000Z,2026-11-15T05:00:00.000Z
+1,Back-to-School Lactose-Free Milk New SKU Launch — Indianapolis Metro #48,COMPLETED,false,1,1,1,2026-11-15T16:00:00.000Z,2026-11-15T22:00:00.000Z
+1,Q1 Lactose-Free Milk Overstock Review — Louisville Riverfront #49,RUNNING,false,1,1,1,2026-11-16T08:00:00.000Z,2026-11-16T09:00:00.000Z
+1,Q2 Lactose-Free Milk Substitution Shift — Cincinnati Tri-State #50,QUEUED,false,1,1,1,2026-11-17T00:00:00.000Z,2026-11-17T02:00:00.000Z
+1,Q3 Cottage Cheese Demand Surge — Columbus Central #51,ACCEPTED,false,1,1,1,2026-11-17T16:00:00.000Z,2026-11-17T19:00:00.000Z
+1,Q4 Cottage Cheese Assortment Gap — Cleveland Northeast #52,DRAFT,true,1,1,1,2026-11-18T08:00:00.000Z,2026-11-18T12:00:00.000Z
+1,Holiday Cottage Cheese Out-of-Stock Risk — Detroit Metro #53,DRAFT,true,1,1,1,2026-11-19T00:00:00.000Z,2026-11-19T05:00:00.000Z
+1,Spring Cottage Cheese Margin Defense — Grand Rapids West #54,FAILED,false,1,1,1,2026-11-19T16:00:00.000Z,2026-11-19T22:00:00.000Z
+1,Summer Cottage Cheese Price Elasticity — Ann Arbor Corridor #55,CANCELLED,false,1,1,1,2026-11-20T08:00:00.000Z,2026-11-20T09:00:00.000Z
+1,Back-to-School Cream Cheese Shelf Velocity — Pittsburgh Three Rivers #56,COMPLETED,false,1,1,1,2026-11-21T00:00:00.000Z,2026-11-21T02:00:00.000Z
+1,Q1 Cream Cheese Promo Lift — Philadelphia Main Line #57,COMPLETED,false,1,1,1,2026-11-21T16:00:00.000Z,2026-11-21T19:00:00.000Z
+1,Q2 Cream Cheese New SKU Launch — Lehigh Valley #58,COMPLETED,false,1,1,1,2026-11-22T08:00:00.000Z,2026-11-22T12:00:00.000Z
+1,Q3 Cream Cheese Overstock Review — Central PA #59,COMPLETED,false,1,1,1,2026-11-23T00:00:00.000Z,2026-11-23T05:00:00.000Z
+1,Q4 Cream Cheese Substitution Shift — Buffalo Niagara #60,RUNNING,false,1,1,1,2026-11-23T16:00:00.000Z,2026-11-23T22:00:00.000Z
+1,Holiday Sour Cream Demand Surge — Rochester Finger Lakes #61,QUEUED,false,1,1,1,2026-11-24T08:00:00.000Z,2026-11-24T09:00:00.000Z
+1,Spring Sour Cream Assortment Gap — Syracuse Upstate #62,ACCEPTED,false,1,1,1,2026-11-25T00:00:00.000Z,2026-11-25T02:00:00.000Z
+1,Summer Sour Cream Out-of-Stock Risk — Albany Capital Region #63,DRAFT,true,1,1,1,2026-11-25T16:00:00.000Z,2026-11-25T19:00:00.000Z
+1,Back-to-School Sour Cream Margin Defense — Hudson Valley #64,DRAFT,true,1,1,1,2026-11-26T08:00:00.000Z,2026-11-26T12:00:00.000Z
+1,Q1 Sour Cream Price Elasticity — Long Island #65,FAILED,false,1,1,1,2026-11-27T00:00:00.000Z,2026-11-27T05:00:00.000Z
+1,Q2 Probiotic Yogurt Shelf Velocity — Brooklyn-Queens Urban #66,CANCELLED,false,1,1,1,2026-11-27T16:00:00.000Z,2026-11-27T22:00:00.000Z
+1,Q3 Probiotic Yogurt Promo Lift — Manhattan Core #67,COMPLETED,false,1,1,1,2026-11-28T08:00:00.000Z,2026-11-28T09:00:00.000Z
+1,Q4 Probiotic Yogurt New SKU Launch — Westchester County #68,COMPLETED,false,1,1,1,2026-11-29T00:00:00.000Z,2026-11-29T02:00:00.000Z
+1,Holiday Probiotic Yogurt Overstock Review — Fairfield County #69,COMPLETED,false,1,1,1,2026-11-29T16:00:00.000Z,2026-11-29T19:00:00.000Z
+1,Spring Probiotic Yogurt Substitution Shift — Hartford Metro #70,COMPLETED,false,1,1,1,2026-11-30T08:00:00.000Z,2026-11-30T12:00:00.000Z
+1,Summer Shredded Cheese Demand Surge — New Haven Coast #71,RUNNING,false,1,1,1,2026-12-01T00:00:00.000Z,2026-12-01T05:00:00.000Z
+1,Back-to-School Shredded Cheese Assortment Gap — Providence Bay #72,QUEUED,false,1,1,1,2026-12-01T16:00:00.000Z,2026-12-01T22:00:00.000Z
+1,Q1 Shredded Cheese Out-of-Stock Risk — Greater Boston North #73,ACCEPTED,false,1,1,1,2026-12-02T08:00:00.000Z,2026-12-02T09:00:00.000Z
+1,Q2 Shredded Cheese Margin Defense — Greater Boston South #74,DRAFT,true,1,1,1,2026-12-03T00:00:00.000Z,2026-12-03T02:00:00.000Z
+1,Q3 Shredded Cheese Price Elasticity — Worcester Hills #75,DRAFT,true,1,1,1,2026-12-03T16:00:00.000Z,2026-12-03T19:00:00.000Z
+1,Q4 Whipped Butter Shelf Velocity — Southern NH #76,FAILED,false,1,1,1,2026-12-04T08:00:00.000Z,2026-12-04T12:00:00.000Z
+1,Holiday Whipped Butter Promo Lift — Portland Maine Coast #77,CANCELLED,false,1,1,1,2026-12-05T00:00:00.000Z,2026-12-05T05:00:00.000Z
+1,Spring Whipped Butter New SKU Launch — Burlington Champlain #78,COMPLETED,false,1,1,1,2026-12-05T16:00:00.000Z,2026-12-05T22:00:00.000Z
+1,Summer Whipped Butter Overstock Review — Baltimore Harbor #79,COMPLETED,false,1,1,1,2026-12-06T08:00:00.000Z,2026-12-06T09:00:00.000Z
+1,Back-to-School Whipped Butter Substitution Shift — DC Metro North #80,COMPLETED,false,1,1,1,2026-12-07T00:00:00.000Z,2026-12-07T02:00:00.000Z
+1,Q1 Almond Milk Demand Surge — Northern Virginia #81,COMPLETED,false,1,1,1,2026-12-07T16:00:00.000Z,2026-12-07T19:00:00.000Z
+1,Q2 Almond Milk Assortment Gap — Richmond Central #82,RUNNING,false,1,1,1,2026-12-08T08:00:00.000Z,2026-12-08T12:00:00.000Z
+1,Q3 Almond Milk Out-of-Stock Risk — Hampton Roads #83,QUEUED,false,1,1,1,2026-12-09T00:00:00.000Z,2026-12-09T05:00:00.000Z
+1,Q4 Almond Milk Margin Defense — Raleigh-Durham Triangle #84,ACCEPTED,false,1,1,1,2026-12-09T16:00:00.000Z,2026-12-09T22:00:00.000Z
+1,Holiday Almond Milk Price Elasticity — Charlotte Piedmont #85,DRAFT,true,1,1,1,2026-12-10T08:00:00.000Z,2026-12-10T09:00:00.000Z
+1,Spring Protein Shakes Shelf Velocity — Greenville Upstate #86,DRAFT,true,1,1,1,2026-12-11T00:00:00.000Z,2026-12-11T02:00:00.000Z
+1,Summer Protein Shakes Promo Lift — Charleston Lowcountry #87,FAILED,false,1,1,1,2026-12-11T16:00:00.000Z,2026-12-11T19:00:00.000Z
+1,Back-to-School Protein Shakes New SKU Launch — Savannah Coastal #88,CANCELLED,false,1,1,1,2026-12-12T08:00:00.000Z,2026-12-12T12:00:00.000Z
+1,Q1 Protein Shakes Overstock Review — Metro Atlanta North #89,COMPLETED,false,1,1,1,2026-12-13T00:00:00.000Z,2026-12-13T05:00:00.000Z
+1,Q2 Protein Shakes Substitution Shift — Metro Atlanta South #90,COMPLETED,false,1,1,1,2026-12-13T16:00:00.000Z,2026-12-13T22:00:00.000Z
+1,Q3 Heavy Cream Demand Surge — Birmingham Magic City #91,COMPLETED,false,1,1,1,2026-12-14T08:00:00.000Z,2026-12-14T09:00:00.000Z
+1,Q4 Heavy Cream Assortment Gap — Nashville Music City #92,COMPLETED,false,1,1,1,2026-12-15T00:00:00.000Z,2026-12-15T02:00:00.000Z
+1,Holiday Heavy Cream Out-of-Stock Risk — Memphis River #93,RUNNING,false,1,1,1,2026-12-15T16:00:00.000Z,2026-12-15T19:00:00.000Z
+1,Spring Heavy Cream Margin Defense — Knoxville Smokies #94,QUEUED,false,1,1,1,2026-12-16T08:00:00.000Z,2026-12-16T12:00:00.000Z
+1,Summer Heavy Cream Price Elasticity — New Orleans Gulf #95,ACCEPTED,false,1,1,1,2026-12-17T00:00:00.000Z,2026-12-17T05:00:00.000Z
+1,Back-to-School Half & Half Shelf Velocity — Baton Rouge #96,DRAFT,true,1,1,1,2026-12-17T16:00:00.000Z,2026-12-17T22:00:00.000Z
+1,Q1 Half & Half Promo Lift — Jacksonville First Coast #97,DRAFT,true,1,1,1,2026-12-18T08:00:00.000Z,2026-12-18T09:00:00.000Z
+1,Q2 Half & Half New SKU Launch — Orlando Central #98,FAILED,false,1,1,1,2026-12-19T00:00:00.000Z,2026-12-19T02:00:00.000Z
+1,Q3 Half & Half Overstock Review — Tampa Bay #99,CANCELLED,false,1,1,1,2026-12-19T16:00:00.000Z,2026-12-19T19:00:00.000Z
+1,Q4 Half & Half Substitution Shift — Southwest Florida #100,COMPLETED,false,1,1,1,2026-12-20T08:00:00.000Z,2026-12-20T12:00:00.000Z

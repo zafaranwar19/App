@@ -1,0 +1,101 @@
+code,name,is_regional_roll,is_active
+LOC-REGIONAL,All Selected Markets (Regional),true,true
+LOC-BOSTON,Greater Boston Metro,false,true
+LOC-NYC,New York Tri-State,false,true
+LOC-CHICAGO,Chicagoland Corridor,false,true
+LOC-SFBAY,San Francisco Bay Area,false,true
+LOC-SOCAL,"Southern California (LA, OC, SD)",false,true
+LOC-AUSTIN,Austin & Central Texas,false,true
+LOC-ATLANTA,Metro Atlanta,false,true
+LOC-001,Pasadena Trade Area,true,true
+LOC-002,Irvine Trade Area,false,true
+LOC-003,Santa Monica Trade Area,false,true
+LOC-004,Long Beach Trade Area,false,true
+LOC-005,Burbank Trade Area,false,true
+LOC-006,Glendale Trade Area,false,true
+LOC-007,Torrance Trade Area,false,true
+LOC-008,Carlsbad Trade Area,false,true
+LOC-009,La Jolla Trade Area,false,true
+LOC-010,Anaheim Trade Area,false,true
+LOC-011,Newport Beach Trade Area,false,true
+LOC-012,Huntington Beach Trade Area,false,true
+LOC-013,Riverside Trade Area,false,true
+LOC-014,Ontario Trade Area,false,true
+LOC-015,Oxnard Trade Area,false,true
+LOC-016,Fresno Trade Area,true,true
+LOC-017,Bakersfield Trade Area,false,true
+LOC-018,Modesto Trade Area,false,true
+LOC-019,Stockton Trade Area,false,true
+LOC-020,San Jose Trade Area,false,true
+LOC-021,Oakland Trade Area,false,true
+LOC-022,Berkeley Trade Area,false,true
+LOC-023,Palo Alto Trade Area,false,true
+LOC-024,Walnut Creek Trade Area,false,true
+LOC-025,Marin County Trade Area,false,true
+LOC-026,Santa Rosa Trade Area,false,true
+LOC-027,Portland Trade Area,false,true
+LOC-028,Eugene Trade Area,false,true
+LOC-029,Salem Trade Area,false,true
+LOC-030,Seattle Trade Area,false,true
+LOC-031,Bellevue Trade Area,true,true
+LOC-032,Tacoma Trade Area,false,true
+LOC-033,Olympia Trade Area,false,true
+LOC-034,Boise Trade Area,false,true
+LOC-035,Salt Lake City Trade Area,false,true
+LOC-036,Provo Trade Area,false,true
+LOC-037,Denver Trade Area,false,true
+LOC-038,Aurora Trade Area,false,true
+LOC-039,Boulder Trade Area,false,true
+LOC-040,Fort Collins Trade Area,false,true
+LOC-041,Scottsdale Trade Area,false,true
+LOC-042,Mesa Trade Area,false,true
+LOC-043,Tempe Trade Area,false,true
+LOC-044,Tucson Trade Area,false,true
+LOC-045,Las Vegas Trade Area,false,true
+LOC-046,Henderson Trade Area,true,true
+LOC-047,Reno Trade Area,false,true
+LOC-048,Albuquerque Trade Area,false,true
+LOC-049,Santa Fe Trade Area,false,true
+LOC-050,Dallas Trade Area,false,true
+LOC-051,Plano Trade Area,false,true
+LOC-052,Frisco Trade Area,false,true
+LOC-053,Fort Worth Trade Area,false,true
+LOC-054,Houston Trade Area,false,true
+LOC-055,The Woodlands Trade Area,false,true
+LOC-056,San Antonio Trade Area,false,true
+LOC-057,El Paso Trade Area,false,true
+LOC-058,Oklahoma City Trade Area,false,true
+LOC-059,Tulsa Trade Area,false,true
+LOC-060,Kansas City Trade Area,false,true
+LOC-061,Overland Park Trade Area,true,true
+LOC-062,St. Louis Trade Area,false,true
+LOC-063,Des Moines Trade Area,false,true
+LOC-064,Omaha Trade Area,false,true
+LOC-065,Minneapolis Trade Area,false,true
+LOC-066,St. Paul Trade Area,false,true
+LOC-067,Madison Trade Area,false,true
+LOC-068,Milwaukee Trade Area,false,true
+LOC-069,Naperville Trade Area,false,true
+LOC-070,Evanston Trade Area,false,true
+LOC-071,Indianapolis Trade Area,false,true
+LOC-072,Columbus Trade Area,false,true
+LOC-073,Cleveland Trade Area,false,true
+LOC-074,Cincinnati Trade Area,false,true
+LOC-075,Pittsburgh Trade Area,false,true
+LOC-076,Detroit Trade Area,true,true
+LOC-077,Grand Rapids Trade Area,false,true
+LOC-078,Philadelphia Trade Area,false,true
+LOC-079,King of Prussia Trade Area,false,true
+LOC-080,Newark Trade Area,false,true
+LOC-081,Jersey City Trade Area,false,true
+LOC-082,Hoboken Trade Area,false,true
+LOC-083,White Plains Trade Area,false,true
+LOC-084,Stamford Trade Area,false,true
+LOC-085,Hartford Trade Area,false,true
+LOC-086,Providence Trade Area,false,true
+LOC-087,Cambridge Trade Area,false,true
+LOC-088,Brookline Trade Area,false,true
+LOC-089,Baltimore Trade Area,false,true
+LOC-090,Bethesda Trade Area,false,true
+LOC-091,Arlington Trade Area,true,true
+LOC-092,Alexandria Trade Area,false,true

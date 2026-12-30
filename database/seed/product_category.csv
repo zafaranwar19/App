@@ -1,0 +1,101 @@
+code,name,description,is_active
+CAT-MILK,Fluid Milk,"Whole, 2%, skim, lactose-free, organic",true
+CAT-YOGURT,Yogurt & Cultured,"Greek, skyr, kefir, drinkable",true
+CAT-CHEESE,Cheese,"Artisan, cheddar, mozzarella, specialty",true
+CAT-BUTTER,Butter & Spreads,"Cultured, grass-fed, whipped",true
+CAT-ALT,Plant-Based Dairy,"Oat, almond, soy, cultured alternatives",true
+CAT-001,Organic Creamery Milk,Organic creamery milk chilled assortment,true
+CAT-002,Organic Spoonable Yogurt,Organic spoonable yogurt chilled assortment,true
+CAT-003,Organic Drinkable Kefir,Organic drinkable kefir chilled assortment,true
+CAT-004,Organic Hard Cheese,Organic hard cheese chilled assortment,true
+CAT-005,Organic Soft Cheese,Organic soft cheese chilled assortment,true
+CAT-006,Organic Cream Cheese,Organic cream cheese chilled assortment,true
+CAT-007,Organic Cottage Cheese,Organic cottage cheese chilled assortment,true
+CAT-008,Organic Sour Cream,Organic sour cream chilled assortment,true
+CAT-009,Organic Half & Half,Organic half & half chilled assortment,true
+CAT-010,Organic Heavy Cream,Organic heavy cream chilled assortment,true
+CAT-011,Grass-Fed Creamery Milk,Grass-Fed creamery milk chilled assortment,true
+CAT-012,Grass-Fed Spoonable Yogurt,Grass-Fed spoonable yogurt chilled assortment,true
+CAT-013,Grass-Fed Drinkable Kefir,Grass-Fed drinkable kefir chilled assortment,true
+CAT-014,Grass-Fed Hard Cheese,Grass-Fed hard cheese chilled assortment,true
+CAT-015,Grass-Fed Soft Cheese,Grass-Fed soft cheese chilled assortment,true
+CAT-016,Grass-Fed Cream Cheese,Grass-Fed cream cheese chilled assortment,true
+CAT-017,Grass-Fed Cottage Cheese,Grass-Fed cottage cheese chilled assortment,true
+CAT-018,Grass-Fed Sour Cream,Grass-Fed sour cream chilled assortment,true
+CAT-019,Grass-Fed Half & Half,Grass-Fed half & half chilled assortment,true
+CAT-020,Grass-Fed Heavy Cream,Grass-Fed heavy cream chilled assortment,true
+CAT-021,A2 Creamery Milk,A2 creamery milk chilled assortment,true
+CAT-022,A2 Spoonable Yogurt,A2 spoonable yogurt chilled assortment,true
+CAT-023,A2 Drinkable Kefir,A2 drinkable kefir chilled assortment,true
+CAT-024,A2 Hard Cheese,A2 hard cheese chilled assortment,true
+CAT-025,A2 Soft Cheese,A2 soft cheese chilled assortment,true
+CAT-026,A2 Cream Cheese,A2 cream cheese chilled assortment,true
+CAT-027,A2 Cottage Cheese,A2 cottage cheese chilled assortment,true
+CAT-028,A2 Sour Cream,A2 sour cream chilled assortment,true
+CAT-029,A2 Half & Half,A2 half & half chilled assortment,true
+CAT-030,A2 Heavy Cream,A2 heavy cream chilled assortment,true
+CAT-031,Probiotic Creamery Milk,Probiotic creamery milk chilled assortment,true
+CAT-032,Probiotic Spoonable Yogurt,Probiotic spoonable yogurt chilled assortment,true
+CAT-033,Probiotic Drinkable Kefir,Probiotic drinkable kefir chilled assortment,true
+CAT-034,Probiotic Hard Cheese,Probiotic hard cheese chilled assortment,true
+CAT-035,Probiotic Soft Cheese,Probiotic soft cheese chilled assortment,true
+CAT-036,Probiotic Cream Cheese,Probiotic cream cheese chilled assortment,true
+CAT-037,Probiotic Cottage Cheese,Probiotic cottage cheese chilled assortment,true
+CAT-038,Probiotic Sour Cream,Probiotic sour cream chilled assortment,true
+CAT-039,Probiotic Half & Half,Probiotic half & half chilled assortment,true
+CAT-040,Probiotic Heavy Cream,Probiotic heavy cream chilled assortment,true
+CAT-041,Low-Sugar Creamery Milk,Low-Sugar creamery milk chilled assortment,true
+CAT-042,Low-Sugar Spoonable Yogurt,Low-Sugar spoonable yogurt chilled assortment,true
+CAT-043,Low-Sugar Drinkable Kefir,Low-Sugar drinkable kefir chilled assortment,true
+CAT-044,Low-Sugar Hard Cheese,Low-Sugar hard cheese chilled assortment,true
+CAT-045,Low-Sugar Soft Cheese,Low-Sugar soft cheese chilled assortment,true
+CAT-046,Low-Sugar Cream Cheese,Low-Sugar cream cheese chilled assortment,true
+CAT-047,Low-Sugar Cottage Cheese,Low-Sugar cottage cheese chilled assortment,true
+CAT-048,Low-Sugar Sour Cream,Low-Sugar sour cream chilled assortment,true
+CAT-049,Low-Sugar Half & Half,Low-Sugar half & half chilled assortment,true
+CAT-050,Low-Sugar Heavy Cream,Low-Sugar heavy cream chilled assortment,true
+CAT-051,High-Protein Creamery Milk,High-Protein creamery milk chilled assortment,true
+CAT-052,High-Protein Spoonable Yogurt,High-Protein spoonable yogurt chilled assortment,true
+CAT-053,High-Protein Drinkable Kefir,High-Protein drinkable kefir chilled assortment,true
+CAT-054,High-Protein Hard Cheese,High-Protein hard cheese chilled assortment,true
+CAT-055,High-Protein Soft Cheese,High-Protein soft cheese chilled assortment,true
+CAT-056,High-Protein Cream Cheese,High-Protein cream cheese chilled assortment,true
+CAT-057,High-Protein Cottage Cheese,High-Protein cottage cheese chilled assortment,true
+CAT-058,High-Protein Sour Cream,High-Protein sour cream chilled assortment,true
+CAT-059,High-Protein Half & Half,High-Protein half & half chilled assortment,true
+CAT-060,High-Protein Heavy Cream,High-Protein heavy cream chilled assortment,true
+CAT-061,Artisan Creamery Milk,Artisan creamery milk chilled assortment,true
+CAT-062,Artisan Spoonable Yogurt,Artisan spoonable yogurt chilled assortment,true
+CAT-063,Artisan Drinkable Kefir,Artisan drinkable kefir chilled assortment,true
+CAT-064,Artisan Hard Cheese,Artisan hard cheese chilled assortment,true
+CAT-065,Artisan Soft Cheese,Artisan soft cheese chilled assortment,true
+CAT-066,Artisan Cream Cheese,Artisan cream cheese chilled assortment,true
+CAT-067,Artisan Cottage Cheese,Artisan cottage cheese chilled assortment,true
+CAT-068,Artisan Sour Cream,Artisan sour cream chilled assortment,true
+CAT-069,Artisan Half & Half,Artisan half & half chilled assortment,true
+CAT-070,Artisan Heavy Cream,Artisan heavy cream chilled assortment,true
+CAT-071,Seasonal Creamery Milk,Seasonal creamery milk chilled assortment,true
+CAT-072,Seasonal Spoonable Yogurt,Seasonal spoonable yogurt chilled assortment,true
+CAT-073,Seasonal Drinkable Kefir,Seasonal drinkable kefir chilled assortment,true
+CAT-074,Seasonal Hard Cheese,Seasonal hard cheese chilled assortment,true
+CAT-075,Seasonal Soft Cheese,Seasonal soft cheese chilled assortment,true
+CAT-076,Seasonal Cream Cheese,Seasonal cream cheese chilled assortment,true
+CAT-077,Seasonal Cottage Cheese,Seasonal cottage cheese chilled assortment,true
+CAT-078,Seasonal Sour Cream,Seasonal sour cream chilled assortment,true
+CAT-079,Seasonal Half & Half,Seasonal half & half chilled assortment,true
+CAT-080,Seasonal Heavy Cream,Seasonal heavy cream chilled assortment,true
+CAT-081,Lactose-Free Creamery Milk,Lactose-Free creamery milk chilled assortment,true
+CAT-082,Lactose-Free Spoonable Yogurt,Lactose-Free spoonable yogurt chilled assortment,true
+CAT-083,Lactose-Free Drinkable Kefir,Lactose-Free drinkable kefir chilled assortment,true
+CAT-084,Lactose-Free Hard Cheese,Lactose-Free hard cheese chilled assortment,true
+CAT-085,Lactose-Free Soft Cheese,Lactose-Free soft cheese chilled assortment,true
+CAT-086,Lactose-Free Cream Cheese,Lactose-Free cream cheese chilled assortment,true
+CAT-087,Lactose-Free Cottage Cheese,Lactose-Free cottage cheese chilled assortment,true
+CAT-088,Lactose-Free Sour Cream,Lactose-Free sour cream chilled assortment,true
+CAT-089,Lactose-Free Half & Half,Lactose-Free half & half chilled assortment,true
+CAT-090,Lactose-Free Heavy Cream,Lactose-Free heavy cream chilled assortment,true
+CAT-091,Family-Pack Creamery Milk,Family-Pack creamery milk chilled assortment,true
+CAT-092,Family-Pack Spoonable Yogurt,Family-Pack spoonable yogurt chilled assortment,true
+CAT-093,Family-Pack Drinkable Kefir,Family-Pack drinkable kefir chilled assortment,true
+CAT-094,Family-Pack Hard Cheese,Family-Pack hard cheese chilled assortment,true
+CAT-095,Family-Pack Soft Cheese,Family-Pack soft cheese chilled assortment,true

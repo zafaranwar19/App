@@ -1,0 +1,101 @@
+category_code,code,name,is_active
+CAT-MILK,SUB-WHOLE,Whole & Pasture-Raised Milk,true
+CAT-MILK,SUB-LACTOSE,Lactose-Free Milk,true
+CAT-MILK,SUB-FLAVORED,Flavored & Protein Milk,true
+CAT-YOGURT,SUB-GREEK,High-Protein Greek Yogurt,true
+CAT-YOGURT,SUB-KEFIR,Kefir & Probiotic Drinks,true
+CAT-YOGURT,SUB-SKYR,Icelandic Skyr,true
+CAT-CHEESE,SUB-ARTISAN,Artisan & Farmstead Cheese,true
+CAT-CHEESE,SUB-SHREDDED,Everyday Shredded & Sliced,true
+CAT-CHEESE,SUB-SNACK,Snacking Cheese Packs,true
+CAT-BUTTER,SUB-GRASSFED,Grass-Fed Block Butter,true
+CAT-BUTTER,SUB-SPREAD,Spreadables & Blends,true
+CAT-ALT,SUB-OAT,Oat Milk & Barista Blends,true
+CAT-ALT,SUB-ALMOND,Almond & Nut Beverages,true
+CAT-MILK,SUB-001,Fluid Milk — Single-Serve Cup,true
+CAT-YOGURT,SUB-002,Yogurt & Cultured — Family Tub,true
+CAT-CHEESE,SUB-003,Cheese — Half-Gallon Carton,true
+CAT-BUTTER,SUB-004,Butter & Spreads — Quart Bottle,true
+CAT-ALT,SUB-005,Plant-Based Dairy — Multi-Pack Pouch,true
+CAT-001,SUB-006,Organic Creamery Milk — Block Cut,true
+CAT-002,SUB-007,Organic Spoonable Yogurt — Shredded Bag,true
+CAT-003,SUB-008,Organic Drinkable Kefir — Deli Slice Pack,true
+CAT-004,SUB-009,Organic Hard Cheese — Barista Carton,true
+CAT-005,SUB-010,Organic Soft Cheese — Squeeze Bottle,true
+CAT-006,SUB-011,Organic Cream Cheese — Single-Serve Cup,true
+CAT-007,SUB-012,Organic Cottage Cheese — Family Tub,true
+CAT-008,SUB-013,Organic Sour Cream — Half-Gallon Carton,true
+CAT-009,SUB-014,Organic Half & Half — Quart Bottle,true
+CAT-010,SUB-015,Organic Heavy Cream — Multi-Pack Pouch,true
+CAT-011,SUB-016,Grass-Fed Creamery Milk — Block Cut,true
+CAT-012,SUB-017,Grass-Fed Spoonable Yogurt — Shredded Bag,true
+CAT-013,SUB-018,Grass-Fed Drinkable Kefir — Deli Slice Pack,true
+CAT-014,SUB-019,Grass-Fed Hard Cheese — Barista Carton,true
+CAT-015,SUB-020,Grass-Fed Soft Cheese — Squeeze Bottle,true
+CAT-016,SUB-021,Grass-Fed Cream Cheese — Single-Serve Cup,true
+CAT-017,SUB-022,Grass-Fed Cottage Cheese — Family Tub,true
+CAT-018,SUB-023,Grass-Fed Sour Cream — Half-Gallon Carton,true
+CAT-019,SUB-024,Grass-Fed Half & Half — Quart Bottle,true
+CAT-020,SUB-025,Grass-Fed Heavy Cream — Multi-Pack Pouch,true
+CAT-021,SUB-026,A2 Creamery Milk — Block Cut,true
+CAT-022,SUB-027,A2 Spoonable Yogurt — Shredded Bag,true
+CAT-023,SUB-028,A2 Drinkable Kefir — Deli Slice Pack,true
+CAT-024,SUB-029,A2 Hard Cheese — Barista Carton,true
+CAT-025,SUB-030,A2 Soft Cheese — Squeeze Bottle,true
+CAT-026,SUB-031,A2 Cream Cheese — Single-Serve Cup,true
+CAT-027,SUB-032,A2 Cottage Cheese — Family Tub,true
+CAT-028,SUB-033,A2 Sour Cream — Half-Gallon Carton,true
+CAT-029,SUB-034,A2 Half & Half — Quart Bottle,true
+CAT-030,SUB-035,A2 Heavy Cream — Multi-Pack Pouch,true
+CAT-031,SUB-036,Probiotic Creamery Milk — Block Cut,true
+CAT-032,SUB-037,Probiotic Spoonable Yogurt — Shredded Bag,true
+CAT-033,SUB-038,Probiotic Drinkable Kefir — Deli Slice Pack,true
+CAT-034,SUB-039,Probiotic Hard Cheese — Barista Carton,true
+CAT-035,SUB-040,Probiotic Soft Cheese — Squeeze Bottle,true
+CAT-036,SUB-041,Probiotic Cream Cheese — Single-Serve Cup,true
+CAT-037,SUB-042,Probiotic Cottage Cheese — Family Tub,true
+CAT-038,SUB-043,Probiotic Sour Cream — Half-Gallon Carton,true
+CAT-039,SUB-044,Probiotic Half & Half — Quart Bottle,true
+CAT-040,SUB-045,Probiotic Heavy Cream — Multi-Pack Pouch,true
+CAT-041,SUB-046,Low-Sugar Creamery Milk — Block Cut,true
+CAT-042,SUB-047,Low-Sugar Spoonable Yogurt — Shredded Bag,true
+CAT-043,SUB-048,Low-Sugar Drinkable Kefir — Deli Slice Pack,true
+CAT-044,SUB-049,Low-Sugar Hard Cheese — Barista Carton,true
+CAT-045,SUB-050,Low-Sugar Soft Cheese — Squeeze Bottle,true
+CAT-046,SUB-051,Low-Sugar Cream Cheese — Single-Serve Cup,true
+CAT-047,SUB-052,Low-Sugar Cottage Cheese — Family Tub,true
+CAT-048,SUB-053,Low-Sugar Sour Cream — Half-Gallon Carton,true
+CAT-049,SUB-054,Low-Sugar Half & Half — Quart Bottle,true
+CAT-050,SUB-055,Low-Sugar Heavy Cream — Multi-Pack Pouch,true
+CAT-051,SUB-056,High-Protein Creamery Milk — Block Cut,true
+CAT-052,SUB-057,High-Protein Spoonable Yogurt — Shredded Bag,true
+CAT-053,SUB-058,High-Protein Drinkable Kefir — Deli Slice Pack,true
+CAT-054,SUB-059,High-Protein Hard Cheese — Barista Carton,true
+CAT-055,SUB-060,High-Protein Soft Cheese — Squeeze Bottle,true
+CAT-056,SUB-061,High-Protein Cream Cheese — Single-Serve Cup,true
+CAT-057,SUB-062,High-Protein Cottage Cheese — Family Tub,true
+CAT-058,SUB-063,High-Protein Sour Cream — Half-Gallon Carton,true
+CAT-059,SUB-064,High-Protein Half & Half — Quart Bottle,true
+CAT-060,SUB-065,High-Protein Heavy Cream — Multi-Pack Pouch,true
+CAT-061,SUB-066,Artisan Creamery Milk — Block Cut,true
+CAT-062,SUB-067,Artisan Spoonable Yogurt — Shredded Bag,true
+CAT-063,SUB-068,Artisan Drinkable Kefir — Deli Slice Pack,true
+CAT-064,SUB-069,Artisan Hard Cheese — Barista Carton,true
+CAT-065,SUB-070,Artisan Soft Cheese — Squeeze Bottle,true
+CAT-066,SUB-071,Artisan Cream Cheese — Single-Serve Cup,true
+CAT-067,SUB-072,Artisan Cottage Cheese — Family Tub,true
+CAT-068,SUB-073,Artisan Sour Cream — Half-Gallon Carton,true
+CAT-069,SUB-074,Artisan Half & Half — Quart Bottle,true
+CAT-070,SUB-075,Artisan Heavy Cream — Multi-Pack Pouch,true
+CAT-071,SUB-076,Seasonal Creamery Milk — Block Cut,true
+CAT-072,SUB-077,Seasonal Spoonable Yogurt — Shredded Bag,true
+CAT-073,SUB-078,Seasonal Drinkable Kefir — Deli Slice Pack,true
+CAT-074,SUB-079,Seasonal Hard Cheese — Barista Carton,true
+CAT-075,SUB-080,Seasonal Soft Cheese — Squeeze Bottle,true
+CAT-076,SUB-081,Seasonal Cream Cheese — Single-Serve Cup,true
+CAT-077,SUB-082,Seasonal Cottage Cheese — Family Tub,true
+CAT-078,SUB-083,Seasonal Sour Cream — Half-Gallon Carton,true
+CAT-079,SUB-084,Seasonal Half & Half — Quart Bottle,true
+CAT-080,SUB-085,Seasonal Heavy Cream — Multi-Pack Pouch,true
+CAT-081,SUB-086,Lactose-Free Creamery Milk — Block Cut,true
+CAT-082,SUB-087,Lactose-Free Spoonable Yogurt — Shredded Bag,true

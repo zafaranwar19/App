@@ -1,5 +1,6 @@
 package com.dairypulse.discovery.web;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -10,6 +11,7 @@ public final class DiscoveryDtos {
     private DiscoveryDtos() {
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record OptionItem(String id, String label, String description) {
     }
 
@@ -39,6 +41,7 @@ public final class DiscoveryDtos {
     ) {
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record DiscoverySummary(
             String discoveryId,
             String name,

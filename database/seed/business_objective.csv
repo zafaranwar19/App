@@ -1,0 +1,101 @@
+code,title,is_suggested,is_active
+OBJ-SHARE,Grow Category Share,true,true
+OBJ-ASSORTMENT,Optimize Assortment,true,true
+OBJ-OOS,Reduce Out-of-Stock Risk,true,true
+OBJ-OVERSTOCK,Reduce Overstock,true,true
+OBJ-MARGIN,Defend Margin,true,true
+OBJ-LAUNCH,Launch New SKUs,true,true
+OBJ-VELOCITY,Improve Shelf Velocity,true,true
+OBJ-001,Expand Organic Milk Margin,true,true
+OBJ-002,Expand Greek Yogurt Facings,true,true
+OBJ-003,Expand Private Label Penetration,true,true
+OBJ-004,Expand Cold-Chain Fill Rate,true,true
+OBJ-005,Expand Weekend Promo Lift,true,true
+OBJ-006,Expand Holiday Cheese Velocity,true,true
+OBJ-007,Expand Lactose-Free Adoption,true,true
+OBJ-008,Expand Plant-Based Retention,true,true
+OBJ-009,Expand Markdown Recovery,true,true
+OBJ-010,Expand Regional Freshness SLA,true,true
+OBJ-011,Accelerate Organic Milk Margin,true,true
+OBJ-012,Accelerate Greek Yogurt Facings,true,true
+OBJ-013,Accelerate Private Label Penetration,true,true
+OBJ-014,Accelerate Cold-Chain Fill Rate,true,true
+OBJ-015,Accelerate Weekend Promo Lift,true,true
+OBJ-016,Accelerate Holiday Cheese Velocity,true,true
+OBJ-017,Accelerate Lactose-Free Adoption,true,true
+OBJ-018,Accelerate Plant-Based Retention,true,true
+OBJ-019,Accelerate Markdown Recovery,true,true
+OBJ-020,Accelerate Regional Freshness SLA,true,true
+OBJ-021,Stabilize Organic Milk Margin,true,true
+OBJ-022,Stabilize Greek Yogurt Facings,true,true
+OBJ-023,Stabilize Private Label Penetration,true,true
+OBJ-024,Stabilize Cold-Chain Fill Rate,true,true
+OBJ-025,Stabilize Weekend Promo Lift,true,true
+OBJ-026,Stabilize Holiday Cheese Velocity,true,true
+OBJ-027,Stabilize Lactose-Free Adoption,true,true
+OBJ-028,Stabilize Plant-Based Retention,true,true
+OBJ-029,Stabilize Markdown Recovery,true,true
+OBJ-030,Stabilize Regional Freshness SLA,true,true
+OBJ-031,Streamline Organic Milk Margin,true,true
+OBJ-032,Streamline Greek Yogurt Facings,true,true
+OBJ-033,Streamline Private Label Penetration,true,true
+OBJ-034,Streamline Cold-Chain Fill Rate,true,true
+OBJ-035,Streamline Weekend Promo Lift,true,true
+OBJ-036,Streamline Holiday Cheese Velocity,true,true
+OBJ-037,Streamline Lactose-Free Adoption,true,true
+OBJ-038,Streamline Plant-Based Retention,true,true
+OBJ-039,Streamline Markdown Recovery,true,true
+OBJ-040,Streamline Regional Freshness SLA,true,true
+OBJ-041,Boost Organic Milk Margin,true,true
+OBJ-042,Boost Greek Yogurt Facings,true,true
+OBJ-043,Boost Private Label Penetration,true,true
+OBJ-044,Boost Cold-Chain Fill Rate,true,true
+OBJ-045,Boost Weekend Promo Lift,true,true
+OBJ-046,Boost Holiday Cheese Velocity,true,true
+OBJ-047,Boost Lactose-Free Adoption,true,true
+OBJ-048,Boost Plant-Based Retention,true,true
+OBJ-049,Boost Markdown Recovery,true,true
+OBJ-050,Boost Regional Freshness SLA,true,true
+OBJ-051,Protect Organic Milk Margin,true,true
+OBJ-052,Protect Greek Yogurt Facings,true,true
+OBJ-053,Protect Private Label Penetration,true,true
+OBJ-054,Protect Cold-Chain Fill Rate,true,true
+OBJ-055,Protect Weekend Promo Lift,true,true
+OBJ-056,Protect Holiday Cheese Velocity,true,true
+OBJ-057,Protect Lactose-Free Adoption,true,true
+OBJ-058,Protect Plant-Based Retention,true,true
+OBJ-059,Protect Markdown Recovery,true,true
+OBJ-060,Protect Regional Freshness SLA,true,true
+OBJ-061,Capture Organic Milk Margin,true,true
+OBJ-062,Capture Greek Yogurt Facings,true,true
+OBJ-063,Capture Private Label Penetration,true,true
+OBJ-064,Capture Cold-Chain Fill Rate,true,true
+OBJ-065,Capture Weekend Promo Lift,true,true
+OBJ-066,Capture Holiday Cheese Velocity,true,true
+OBJ-067,Capture Lactose-Free Adoption,true,true
+OBJ-068,Capture Plant-Based Retention,true,true
+OBJ-069,Capture Markdown Recovery,true,true
+OBJ-070,Capture Regional Freshness SLA,true,true
+OBJ-071,Rationalize Organic Milk Margin,true,true
+OBJ-072,Rationalize Greek Yogurt Facings,true,true
+OBJ-073,Rationalize Private Label Penetration,true,true
+OBJ-074,Rationalize Cold-Chain Fill Rate,true,true
+OBJ-075,Rationalize Weekend Promo Lift,true,true
+OBJ-076,Rationalize Holiday Cheese Velocity,true,true
+OBJ-077,Rationalize Lactose-Free Adoption,true,true
+OBJ-078,Rationalize Plant-Based Retention,true,true
+OBJ-079,Rationalize Markdown Recovery,true,true
+OBJ-080,Rationalize Regional Freshness SLA,true,true
+OBJ-081,Elevate Organic Milk Margin,true,true
+OBJ-082,Elevate Greek Yogurt Facings,true,true
+OBJ-083,Elevate Private Label Penetration,true,true
+OBJ-084,Elevate Cold-Chain Fill Rate,true,true
+OBJ-085,Elevate Weekend Promo Lift,true,true
+OBJ-086,Elevate Holiday Cheese Velocity,true,true
+OBJ-087,Elevate Lactose-Free Adoption,true,true
+OBJ-088,Elevate Plant-Based Retention,true,true
+OBJ-089,Elevate Markdown Recovery,true,true
+OBJ-090,Elevate Regional Freshness SLA,true,true
+OBJ-091,Optimize Organic Milk Margin,true,true
+OBJ-092,Optimize Greek Yogurt Facings,true,true
+OBJ-093,Optimize Private Label Penetration,true,true

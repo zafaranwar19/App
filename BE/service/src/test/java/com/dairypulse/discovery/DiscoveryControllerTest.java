@@ -103,7 +103,8 @@ class DiscoveryControllerTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.markets[0].id").isEqualTo("MKT-NE")
-                .jsonPath("$.subCategories[0].parentCategoryId").isEqualTo("CAT-YOGURT");
+                .jsonPath("$.subCategories[0].parentCategoryId").isEqualTo("CAT-YOGURT")
+                .jsonPath("$.timeFrames[0].description").doesNotExist();
     }
 
     @Test
@@ -126,6 +127,7 @@ class DiscoveryControllerTest {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.items[0].discoveryId").isEqualTo("DISC-1")
+                .jsonPath("$.items[0].latestJobId").doesNotExist()
                 .jsonPath("$.totalItems").isEqualTo(1);
     }
 

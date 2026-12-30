@@ -1,0 +1,101 @@
+discovery_name,data_source_code
+Q4 Fresh Milk Growth — Northeast,DS-POS
+High-Protein Greek Yogurt Assortment,DS-INV
+Holiday Artisan Cheese Stock Risk,DS-LOYALTY
+Plant-Based Oat Milk Pricing Review,DS-PRICE
+Organic Butter Seasonal Replenishment,DS-SOCIAL
+Lactose-Free Dairy Expansion — Urban,DS-001
+Summer Greek Yogurt Promo Lift — Orange County #7,DS-002
+Back-to-School Greek Yogurt New SKU Launch — San Diego Basin #8,DS-003
+Q1 Greek Yogurt Overstock Review — Inland Empire #9,DS-004
+Q2 Greek Yogurt Substitution Shift — Ventura Coast #10,DS-005
+Q3 Kefir Drinks Demand Surge — Santa Barbara #11,DS-006
+Q4 Kefir Drinks Assortment Gap — Central Valley North #12,DS-007
+Holiday Kefir Drinks Out-of-Stock Risk — Central Valley South #13,DS-008
+Spring Kefir Drinks Margin Defense — Bay Area East #14,DS-009
+Summer Kefir Drinks Price Elasticity — Silicon Valley #15,DS-010
+Back-to-School Artisan Cheese Shelf Velocity — North Bay Wine Country #16,DS-011
+Q1 Artisan Cheese Promo Lift — Sacramento Valley #17,DS-012
+Q2 Artisan Cheese New SKU Launch — Monterey Peninsula #18,DS-013
+Q3 Artisan Cheese Overstock Review — Puget Sound #19,DS-014
+Q4 Artisan Cheese Substitution Shift — Willamette Valley #20,DS-015
+Holiday Grass-Fed Butter Demand Surge — Spokane Basin #21,DS-016
+Spring Grass-Fed Butter Assortment Gap — Boise Treasure Valley #22,DS-017
+Summer Grass-Fed Butter Out-of-Stock Risk — Salt Lake Metro #23,DS-018
+Back-to-School Grass-Fed Butter Margin Defense — Front Range Denver #24,DS-019
+Q1 Grass-Fed Butter Price Elasticity — Boulder Foothills #25,DS-020
+Q2 Oat Milk Shelf Velocity — Colorado Springs #26,DS-021
+Q3 Oat Milk Promo Lift — Phoenix Valley #27,DS-022
+Q4 Oat Milk New SKU Launch — Tucson Basin #28,DS-023
+Holiday Oat Milk Overstock Review — Albuquerque Metro #29,DS-024
+Spring Oat Milk Substitution Shift — El Paso Borderland #30,DS-025
+Summer A2 Milk Demand Surge — Dallas-Fort Worth #31,DS-026
+Back-to-School A2 Milk Assortment Gap — Houston Gulf Coast #32,DS-027
+Q1 A2 Milk Out-of-Stock Risk — Austin Hill Country #33,DS-028
+Q2 A2 Milk Margin Defense — San Antonio Metro #34,DS-029
+Q3 A2 Milk Price Elasticity — Rio Grande Valley #35,DS-030
+Q4 Icelandic Skyr Shelf Velocity — Oklahoma City #36,DS-031
+Holiday Icelandic Skyr Promo Lift — Tulsa Green Country #37,DS-032
+Spring Icelandic Skyr New SKU Launch — Kansas City Metro #38,DS-033
+Summer Icelandic Skyr Overstock Review — St. Louis Gateway #39,DS-034
+Back-to-School Icelandic Skyr Substitution Shift — Omaha Plains #40,DS-035
+Q1 Snacking Cheese Demand Surge — Des Moines Heartland #41,DS-036
+Q2 Snacking Cheese Assortment Gap — Twin Cities Metro #42,DS-037
+Q3 Snacking Cheese Out-of-Stock Risk — Milwaukee Lakefront #43,DS-038
+Q4 Snacking Cheese Margin Defense — Madison Driftless #44,DS-039
+Holiday Snacking Cheese Price Elasticity — Green Bay Fox Valley #45,DS-040
+Spring Lactose-Free Milk Shelf Velocity — Chicagoland North #46,DS-041
+Summer Lactose-Free Milk Promo Lift — Chicagoland South #47,DS-042
+Back-to-School Lactose-Free Milk New SKU Launch — Indianapolis Metro #48,DS-043
+Q1 Lactose-Free Milk Overstock Review — Louisville Riverfront #49,DS-044
+Q2 Lactose-Free Milk Substitution Shift — Cincinnati Tri-State #50,DS-045
+Q3 Cottage Cheese Demand Surge — Columbus Central #51,DS-046
+Q4 Cottage Cheese Assortment Gap — Cleveland Northeast #52,DS-047
+Holiday Cottage Cheese Out-of-Stock Risk — Detroit Metro #53,DS-048
+Spring Cottage Cheese Margin Defense — Grand Rapids West #54,DS-049
+Summer Cottage Cheese Price Elasticity — Ann Arbor Corridor #55,DS-050
+Back-to-School Cream Cheese Shelf Velocity — Pittsburgh Three Rivers #56,DS-051
+Q1 Cream Cheese Promo Lift — Philadelphia Main Line #57,DS-052
+Q2 Cream Cheese New SKU Launch — Lehigh Valley #58,DS-053
+Q3 Cream Cheese Overstock Review — Central PA #59,DS-054
+Q4 Cream Cheese Substitution Shift — Buffalo Niagara #60,DS-055
+Holiday Sour Cream Demand Surge — Rochester Finger Lakes #61,DS-056
+Spring Sour Cream Assortment Gap — Syracuse Upstate #62,DS-057
+Summer Sour Cream Out-of-Stock Risk — Albany Capital Region #63,DS-058
+Back-to-School Sour Cream Margin Defense — Hudson Valley #64,DS-059
+Q1 Sour Cream Price Elasticity — Long Island #65,DS-060
+Q2 Probiotic Yogurt Shelf Velocity — Brooklyn-Queens Urban #66,DS-061
+Q3 Probiotic Yogurt Promo Lift — Manhattan Core #67,DS-062
+Q4 Probiotic Yogurt New SKU Launch — Westchester County #68,DS-063
+Holiday Probiotic Yogurt Overstock Review — Fairfield County #69,DS-064
+Spring Probiotic Yogurt Substitution Shift — Hartford Metro #70,DS-065
+Summer Shredded Cheese Demand Surge — New Haven Coast #71,DS-066
+Back-to-School Shredded Cheese Assortment Gap — Providence Bay #72,DS-067
+Q1 Shredded Cheese Out-of-Stock Risk — Greater Boston North #73,DS-068
+Q2 Shredded Cheese Margin Defense — Greater Boston South #74,DS-069
+Q3 Shredded Cheese Price Elasticity — Worcester Hills #75,DS-070
+Q4 Whipped Butter Shelf Velocity — Southern NH #76,DS-071
+Holiday Whipped Butter Promo Lift — Portland Maine Coast #77,DS-072
+Spring Whipped Butter New SKU Launch — Burlington Champlain #78,DS-073
+Summer Whipped Butter Overstock Review — Baltimore Harbor #79,DS-074
+Back-to-School Whipped Butter Substitution Shift — DC Metro North #80,DS-075
+Q1 Almond Milk Demand Surge — Northern Virginia #81,DS-076
+Q2 Almond Milk Assortment Gap — Richmond Central #82,DS-077
+Q3 Almond Milk Out-of-Stock Risk — Hampton Roads #83,DS-078
+Q4 Almond Milk Margin Defense — Raleigh-Durham Triangle #84,DS-079
+Holiday Almond Milk Price Elasticity — Charlotte Piedmont #85,DS-080
+Spring Protein Shakes Shelf Velocity — Greenville Upstate #86,DS-081
+Summer Protein Shakes Promo Lift — Charleston Lowcountry #87,DS-082
+Back-to-School Protein Shakes New SKU Launch — Savannah Coastal #88,DS-083
+Q1 Protein Shakes Overstock Review — Metro Atlanta North #89,DS-084
+Q2 Protein Shakes Substitution Shift — Metro Atlanta South #90,DS-085
+Q3 Heavy Cream Demand Surge — Birmingham Magic City #91,DS-086
+Q4 Heavy Cream Assortment Gap — Nashville Music City #92,DS-087
+Holiday Heavy Cream Out-of-Stock Risk — Memphis River #93,DS-088
+Spring Heavy Cream Margin Defense — Knoxville Smokies #94,DS-089
+Summer Heavy Cream Price Elasticity — New Orleans Gulf #95,DS-090
+Back-to-School Half & Half Shelf Velocity — Baton Rouge #96,DS-091
+Q1 Half & Half Promo Lift — Jacksonville First Coast #97,DS-092
+Q2 Half & Half New SKU Launch — Orlando Central #98,DS-093
+Q3 Half & Half Overstock Review — Tampa Bay #99,DS-094
+Q4 Half & Half Substitution Shift — Southwest Florida #100,DS-095

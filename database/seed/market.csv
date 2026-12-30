@@ -1,0 +1,101 @@
+code,name,region_summary,is_active
+MKT-NE,Northeast US,"NY, MA, PA, NJ, CT",true
+MKT-MW,Midwest US,"IL, OH, MI, MN, WI",true
+MKT-SE,Southeast US,"FL, GA, NC, VA, TN",true
+MKT-SW,Southwest US,"TX, AZ, CO, NM",true
+MKT-WC,West Coast US,"CA, WA, OR",true
+MKT-001,Greater Los Angeles Market,West regional dairy cluster 1,true
+MKT-002,Orange County Market,Mountain regional dairy cluster 2,true
+MKT-003,San Diego Basin Market,Central regional dairy cluster 3,true
+MKT-004,Inland Empire Market,East regional dairy cluster 4,true
+MKT-005,Ventura Coast Market,South regional dairy cluster 5,true
+MKT-006,Santa Barbara Market,West regional dairy cluster 6,true
+MKT-007,Central Valley North Market,Mountain regional dairy cluster 7,true
+MKT-008,Central Valley South Market,Central regional dairy cluster 8,true
+MKT-009,Bay Area East Market,East regional dairy cluster 9,true
+MKT-010,Silicon Valley Market,South regional dairy cluster 10,true
+MKT-011,North Bay Wine Country Market,West regional dairy cluster 11,true
+MKT-012,Sacramento Valley Market,Mountain regional dairy cluster 12,true
+MKT-013,Monterey Peninsula Market,Central regional dairy cluster 13,true
+MKT-014,Puget Sound Market,East regional dairy cluster 14,true
+MKT-015,Willamette Valley Market,South regional dairy cluster 15,true
+MKT-016,Spokane Basin Market,West regional dairy cluster 16,true
+MKT-017,Boise Treasure Valley Market,Mountain regional dairy cluster 17,true
+MKT-018,Salt Lake Metro Market,Central regional dairy cluster 18,true
+MKT-019,Front Range Denver Market,East regional dairy cluster 19,true
+MKT-020,Boulder Foothills Market,South regional dairy cluster 20,true
+MKT-021,Colorado Springs Market,West regional dairy cluster 21,true
+MKT-022,Phoenix Valley Market,Mountain regional dairy cluster 22,true
+MKT-023,Tucson Basin Market,Central regional dairy cluster 23,true
+MKT-024,Albuquerque Metro Market,East regional dairy cluster 24,true
+MKT-025,El Paso Borderland Market,South regional dairy cluster 25,true
+MKT-026,Dallas-Fort Worth Market,West regional dairy cluster 26,true
+MKT-027,Houston Gulf Coast Market,Mountain regional dairy cluster 27,true
+MKT-028,Austin Hill Country Market,Central regional dairy cluster 28,true
+MKT-029,San Antonio Metro Market,East regional dairy cluster 29,true
+MKT-030,Rio Grande Valley Market,South regional dairy cluster 30,true
+MKT-031,Oklahoma City Market,West regional dairy cluster 31,true
+MKT-032,Tulsa Green Country Market,Mountain regional dairy cluster 32,true
+MKT-033,Kansas City Metro Market,Central regional dairy cluster 33,true
+MKT-034,St. Louis Gateway Market,East regional dairy cluster 34,true
+MKT-035,Omaha Plains Market,South regional dairy cluster 35,true
+MKT-036,Des Moines Heartland Market,West regional dairy cluster 36,true
+MKT-037,Twin Cities Metro Market,Mountain regional dairy cluster 37,true
+MKT-038,Milwaukee Lakefront Market,Central regional dairy cluster 38,true
+MKT-039,Madison Driftless Market,East regional dairy cluster 39,true
+MKT-040,Green Bay Fox Valley Market,South regional dairy cluster 40,true
+MKT-041,Chicagoland North Market,West regional dairy cluster 41,true
+MKT-042,Chicagoland South Market,Mountain regional dairy cluster 42,true
+MKT-043,Indianapolis Metro Market,Central regional dairy cluster 43,true
+MKT-044,Louisville Riverfront Market,East regional dairy cluster 44,true
+MKT-045,Cincinnati Tri-State Market,South regional dairy cluster 45,true
+MKT-046,Columbus Central Market,West regional dairy cluster 46,true
+MKT-047,Cleveland Northeast Market,Mountain regional dairy cluster 47,true
+MKT-048,Detroit Metro Market,Central regional dairy cluster 48,true
+MKT-049,Grand Rapids West Market,East regional dairy cluster 49,true
+MKT-050,Ann Arbor Corridor Market,South regional dairy cluster 50,true
+MKT-051,Pittsburgh Three Rivers Market,West regional dairy cluster 51,true
+MKT-052,Philadelphia Main Line Market,Mountain regional dairy cluster 52,true
+MKT-053,Lehigh Valley Market,Central regional dairy cluster 53,true
+MKT-054,Central PA Market,East regional dairy cluster 54,true
+MKT-055,Buffalo Niagara Market,South regional dairy cluster 55,true
+MKT-056,Rochester Finger Lakes Market,West regional dairy cluster 56,true
+MKT-057,Syracuse Upstate Market,Mountain regional dairy cluster 57,true
+MKT-058,Albany Capital Region Market,Central regional dairy cluster 58,true
+MKT-059,Hudson Valley Market,East regional dairy cluster 59,true
+MKT-060,Long Island Market,South regional dairy cluster 60,true
+MKT-061,Brooklyn-Queens Urban Market,West regional dairy cluster 61,true
+MKT-062,Manhattan Core Market,Mountain regional dairy cluster 62,true
+MKT-063,Westchester County Market,Central regional dairy cluster 63,true
+MKT-064,Fairfield County Market,East regional dairy cluster 64,true
+MKT-065,Hartford Metro Market,South regional dairy cluster 65,true
+MKT-066,New Haven Coast Market,West regional dairy cluster 66,true
+MKT-067,Providence Bay Market,Mountain regional dairy cluster 67,true
+MKT-068,Greater Boston North Market,Central regional dairy cluster 68,true
+MKT-069,Greater Boston South Market,East regional dairy cluster 69,true
+MKT-070,Worcester Hills Market,South regional dairy cluster 70,true
+MKT-071,Southern NH Market,West regional dairy cluster 71,true
+MKT-072,Portland Maine Coast Market,Mountain regional dairy cluster 72,true
+MKT-073,Burlington Champlain Market,Central regional dairy cluster 73,true
+MKT-074,Baltimore Harbor Market,East regional dairy cluster 74,true
+MKT-075,DC Metro North Market,South regional dairy cluster 75,true
+MKT-076,Northern Virginia Market,West regional dairy cluster 76,true
+MKT-077,Richmond Central Market,Mountain regional dairy cluster 77,true
+MKT-078,Hampton Roads Market,Central regional dairy cluster 78,true
+MKT-079,Raleigh-Durham Triangle Market,East regional dairy cluster 79,true
+MKT-080,Charlotte Piedmont Market,South regional dairy cluster 80,true
+MKT-081,Greenville Upstate Market,West regional dairy cluster 81,true
+MKT-082,Charleston Lowcountry Market,Mountain regional dairy cluster 82,true
+MKT-083,Savannah Coastal Market,Central regional dairy cluster 83,true
+MKT-084,Metro Atlanta North Market,East regional dairy cluster 84,true
+MKT-085,Metro Atlanta South Market,South regional dairy cluster 85,true
+MKT-086,Birmingham Magic City Market,West regional dairy cluster 86,true
+MKT-087,Nashville Music City Market,Mountain regional dairy cluster 87,true
+MKT-088,Memphis River Market,Central regional dairy cluster 88,true
+MKT-089,Knoxville Smokies Market,East regional dairy cluster 89,true
+MKT-090,New Orleans Gulf Market,South regional dairy cluster 90,true
+MKT-091,Baton Rouge Market,West regional dairy cluster 91,true
+MKT-092,Jacksonville First Coast Market,Mountain regional dairy cluster 92,true
+MKT-093,Orlando Central Market,Central regional dairy cluster 93,true
+MKT-094,Tampa Bay Market,East regional dairy cluster 94,true
+MKT-095,Southwest Florida Market,South regional dairy cluster 95,true

@@ -1,0 +1,101 @@
+discovery_name,brand_code,custom_brand_name,source_type
+Q4 Fresh Milk Growth — Northeast,BRD-MEADOW,,SUGGESTED
+High-Protein Greek Yogurt Assortment,BRD-ALPINE,,SUGGESTED
+Holiday Artisan Cheese Stock Risk,BRD-VALLEY,,SUGGESTED
+Plant-Based Oat Milk Pricing Review,BRD-NORDIC,,SUGGESTED
+Organic Butter Seasonal Replenishment,BRD-HERITAGE,,SUGGESTED
+Lactose-Free Dairy Expansion — Urban,BRD-OATLYNE,,SUGGESTED
+Summer Greek Yogurt Promo Lift — Orange County #7,BRD-PRIVATE,,SUGGESTED
+Back-to-School Greek Yogurt New SKU Launch — San Diego Basin #8,BRD-001,,SUGGESTED
+Q1 Greek Yogurt Overstock Review — Inland Empire #9,BRD-002,,SUGGESTED
+Q2 Greek Yogurt Substitution Shift — Ventura Coast #10,,Local Creamery Select 10,CUSTOM
+Q3 Kefir Drinks Demand Surge — Santa Barbara #11,BRD-004,,SUGGESTED
+Q4 Kefir Drinks Assortment Gap — Central Valley North #12,BRD-005,,SUGGESTED
+Holiday Kefir Drinks Out-of-Stock Risk — Central Valley South #13,BRD-006,,SUGGESTED
+Spring Kefir Drinks Margin Defense — Bay Area East #14,BRD-007,,SUGGESTED
+Summer Kefir Drinks Price Elasticity — Silicon Valley #15,BRD-008,,SUGGESTED
+Back-to-School Artisan Cheese Shelf Velocity — North Bay Wine Country #16,BRD-009,,SUGGESTED
+Q1 Artisan Cheese Promo Lift — Sacramento Valley #17,BRD-010,,SUGGESTED
+Q2 Artisan Cheese New SKU Launch — Monterey Peninsula #18,BRD-011,,SUGGESTED
+Q3 Artisan Cheese Overstock Review — Puget Sound #19,BRD-012,,SUGGESTED
+Q4 Artisan Cheese Substitution Shift — Willamette Valley #20,,Local Creamery Select 20,CUSTOM
+Holiday Grass-Fed Butter Demand Surge — Spokane Basin #21,BRD-014,,SUGGESTED
+Spring Grass-Fed Butter Assortment Gap — Boise Treasure Valley #22,BRD-015,,SUGGESTED
+Summer Grass-Fed Butter Out-of-Stock Risk — Salt Lake Metro #23,BRD-016,,SUGGESTED
+Back-to-School Grass-Fed Butter Margin Defense — Front Range Denver #24,BRD-017,,SUGGESTED
+Q1 Grass-Fed Butter Price Elasticity — Boulder Foothills #25,BRD-018,,SUGGESTED
+Q2 Oat Milk Shelf Velocity — Colorado Springs #26,BRD-019,,SUGGESTED
+Q3 Oat Milk Promo Lift — Phoenix Valley #27,BRD-020,,SUGGESTED
+Q4 Oat Milk New SKU Launch — Tucson Basin #28,BRD-021,,SUGGESTED
+Holiday Oat Milk Overstock Review — Albuquerque Metro #29,BRD-022,,SUGGESTED
+Spring Oat Milk Substitution Shift — El Paso Borderland #30,,Local Creamery Select 30,CUSTOM
+Summer A2 Milk Demand Surge — Dallas-Fort Worth #31,BRD-024,,SUGGESTED
+Back-to-School A2 Milk Assortment Gap — Houston Gulf Coast #32,BRD-025,,SUGGESTED
+Q1 A2 Milk Out-of-Stock Risk — Austin Hill Country #33,BRD-026,,SUGGESTED
+Q2 A2 Milk Margin Defense — San Antonio Metro #34,BRD-027,,SUGGESTED
+Q3 A2 Milk Price Elasticity — Rio Grande Valley #35,BRD-028,,SUGGESTED
+Q4 Icelandic Skyr Shelf Velocity — Oklahoma City #36,BRD-029,,SUGGESTED
+Holiday Icelandic Skyr Promo Lift — Tulsa Green Country #37,BRD-030,,SUGGESTED
+Spring Icelandic Skyr New SKU Launch — Kansas City Metro #38,BRD-031,,SUGGESTED
+Summer Icelandic Skyr Overstock Review — St. Louis Gateway #39,BRD-032,,SUGGESTED
+Back-to-School Icelandic Skyr Substitution Shift — Omaha Plains #40,,Local Creamery Select 40,CUSTOM
+Q1 Snacking Cheese Demand Surge — Des Moines Heartland #41,BRD-034,,SUGGESTED
+Q2 Snacking Cheese Assortment Gap — Twin Cities Metro #42,BRD-035,,SUGGESTED
+Q3 Snacking Cheese Out-of-Stock Risk — Milwaukee Lakefront #43,BRD-036,,SUGGESTED
+Q4 Snacking Cheese Margin Defense — Madison Driftless #44,BRD-037,,SUGGESTED
+Holiday Snacking Cheese Price Elasticity — Green Bay Fox Valley #45,BRD-038,,SUGGESTED
+Spring Lactose-Free Milk Shelf Velocity — Chicagoland North #46,BRD-039,,SUGGESTED
+Summer Lactose-Free Milk Promo Lift — Chicagoland South #47,BRD-040,,SUGGESTED
+Back-to-School Lactose-Free Milk New SKU Launch — Indianapolis Metro #48,BRD-041,,SUGGESTED
+Q1 Lactose-Free Milk Overstock Review — Louisville Riverfront #49,BRD-042,,SUGGESTED
+Q2 Lactose-Free Milk Substitution Shift — Cincinnati Tri-State #50,,Local Creamery Select 50,CUSTOM
+Q3 Cottage Cheese Demand Surge — Columbus Central #51,BRD-044,,SUGGESTED
+Q4 Cottage Cheese Assortment Gap — Cleveland Northeast #52,BRD-045,,SUGGESTED
+Holiday Cottage Cheese Out-of-Stock Risk — Detroit Metro #53,BRD-046,,SUGGESTED
+Spring Cottage Cheese Margin Defense — Grand Rapids West #54,BRD-047,,SUGGESTED
+Summer Cottage Cheese Price Elasticity — Ann Arbor Corridor #55,BRD-048,,SUGGESTED
+Back-to-School Cream Cheese Shelf Velocity — Pittsburgh Three Rivers #56,BRD-049,,SUGGESTED
+Q1 Cream Cheese Promo Lift — Philadelphia Main Line #57,BRD-050,,SUGGESTED
+Q2 Cream Cheese New SKU Launch — Lehigh Valley #58,BRD-051,,SUGGESTED
+Q3 Cream Cheese Overstock Review — Central PA #59,BRD-052,,SUGGESTED
+Q4 Cream Cheese Substitution Shift — Buffalo Niagara #60,,Local Creamery Select 60,CUSTOM
+Holiday Sour Cream Demand Surge — Rochester Finger Lakes #61,BRD-054,,SUGGESTED
+Spring Sour Cream Assortment Gap — Syracuse Upstate #62,BRD-055,,SUGGESTED
+Summer Sour Cream Out-of-Stock Risk — Albany Capital Region #63,BRD-056,,SUGGESTED
+Back-to-School Sour Cream Margin Defense — Hudson Valley #64,BRD-057,,SUGGESTED
+Q1 Sour Cream Price Elasticity — Long Island #65,BRD-058,,SUGGESTED
+Q2 Probiotic Yogurt Shelf Velocity — Brooklyn-Queens Urban #66,BRD-059,,SUGGESTED
+Q3 Probiotic Yogurt Promo Lift — Manhattan Core #67,BRD-060,,SUGGESTED
+Q4 Probiotic Yogurt New SKU Launch — Westchester County #68,BRD-061,,SUGGESTED
+Holiday Probiotic Yogurt Overstock Review — Fairfield County #69,BRD-062,,SUGGESTED
+Spring Probiotic Yogurt Substitution Shift — Hartford Metro #70,,Local Creamery Select 70,CUSTOM
+Summer Shredded Cheese Demand Surge — New Haven Coast #71,BRD-064,,SUGGESTED
+Back-to-School Shredded Cheese Assortment Gap — Providence Bay #72,BRD-065,,SUGGESTED
+Q1 Shredded Cheese Out-of-Stock Risk — Greater Boston North #73,BRD-066,,SUGGESTED
+Q2 Shredded Cheese Margin Defense — Greater Boston South #74,BRD-067,,SUGGESTED
+Q3 Shredded Cheese Price Elasticity — Worcester Hills #75,BRD-068,,SUGGESTED
+Q4 Whipped Butter Shelf Velocity — Southern NH #76,BRD-069,,SUGGESTED
+Holiday Whipped Butter Promo Lift — Portland Maine Coast #77,BRD-070,,SUGGESTED
+Spring Whipped Butter New SKU Launch — Burlington Champlain #78,BRD-071,,SUGGESTED
+Summer Whipped Butter Overstock Review — Baltimore Harbor #79,BRD-072,,SUGGESTED
+Back-to-School Whipped Butter Substitution Shift — DC Metro North #80,,Local Creamery Select 80,CUSTOM
+Q1 Almond Milk Demand Surge — Northern Virginia #81,BRD-074,,SUGGESTED
+Q2 Almond Milk Assortment Gap — Richmond Central #82,BRD-075,,SUGGESTED
+Q3 Almond Milk Out-of-Stock Risk — Hampton Roads #83,BRD-076,,SUGGESTED
+Q4 Almond Milk Margin Defense — Raleigh-Durham Triangle #84,BRD-077,,SUGGESTED
+Holiday Almond Milk Price Elasticity — Charlotte Piedmont #85,BRD-078,,SUGGESTED
+Spring Protein Shakes Shelf Velocity — Greenville Upstate #86,BRD-079,,SUGGESTED
+Summer Protein Shakes Promo Lift — Charleston Lowcountry #87,BRD-080,,SUGGESTED
+Back-to-School Protein Shakes New SKU Launch — Savannah Coastal #88,BRD-081,,SUGGESTED
+Q1 Protein Shakes Overstock Review — Metro Atlanta North #89,BRD-082,,SUGGESTED
+Q2 Protein Shakes Substitution Shift — Metro Atlanta South #90,,Local Creamery Select 90,CUSTOM
+Q3 Heavy Cream Demand Surge — Birmingham Magic City #91,BRD-084,,SUGGESTED
+Q4 Heavy Cream Assortment Gap — Nashville Music City #92,BRD-085,,SUGGESTED
+Holiday Heavy Cream Out-of-Stock Risk — Memphis River #93,BRD-086,,SUGGESTED
+Spring Heavy Cream Margin Defense — Knoxville Smokies #94,BRD-087,,SUGGESTED
+Summer Heavy Cream Price Elasticity — New Orleans Gulf #95,BRD-088,,SUGGESTED
+Back-to-School Half & Half Shelf Velocity — Baton Rouge #96,BRD-089,,SUGGESTED
+Q1 Half & Half Promo Lift — Jacksonville First Coast #97,BRD-090,,SUGGESTED
+Q2 Half & Half New SKU Launch — Orlando Central #98,BRD-091,,SUGGESTED
+Q3 Half & Half Overstock Review — Tampa Bay #99,BRD-092,,SUGGESTED
+Q4 Half & Half Substitution Shift — Southwest Florida #100,,Local Creamery Select 100,CUSTOM
