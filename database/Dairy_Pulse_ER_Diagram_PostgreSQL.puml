@@ -1,0 +1,499 @@
+@startuml Dairy_Pulse_ER_Diagram_PostgreSQL
+top to bottom direction
+hide circle
+
+skinparam backgroundColor #FFFFFF
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam defaultFontColor #000000
+skinparam defaultFontSize 9
+skinparam ArrowFontSize 8
+skinparam ArrowFontColor #000000
+skinparam ArrowColor #000000
+skinparam nodesep 20
+skinparam ranksep 28
+skinparam padding 3
+skinparam packagePadding 8
+skinparam maxMessageSize 140
+
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+
+' ==============================================================================
+' 1. IDENTITY, SESSION & CORE DISCOVERY
+' ==============================================================================
+package "1. Identity, Auth Session & Core Discovery" {
+  entity "app_user\n[Verified + Auth Ext]" as app_user {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * external_auth_sub : VARCHAR(255) <<UK>>
+    * username : VARCHAR(128) <<UK>>
+    * password_hash : VARCHAR(255)
+    * display_name : VARCHAR(150)
+    job_title : VARCHAR(120)
+    * role : VARCHAR(40)
+    * permissions : JSONB
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "user_session [Auth Ext]" as user_session {
+    * **id** : UUID <<PK>>
+    --
+    * user_id : BIGINT <<FK>>
+    * session_token_hash : CHAR(64) <<UK>>
+    * csrf_token_hash : CHAR(64)
+    * expires_at : TIMESTAMPTZ
+    revoked_at : TIMESTAMPTZ
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery [Verified]" as discovery {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * name : VARCHAR(120)
+    * lifecycle_status : VARCHAR(20) <<CHK>>
+    * is_draft : BOOLEAN
+    * row_version : INT
+    * created_by_user_id : BIGINT <<FK>>
+    * updated_by_user_id : BIGINT <<FK>>
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+    deleted_at : TIMESTAMPTZ
+  }
+}
+
+' ==============================================================================
+' 2. MASTER / REFERENCE TABLES (10 VERIFIED ER ENTITIES)
+' ==============================================================================
+package "2. Master / Reference Entities (10 Verified Tables)" {
+  entity "market" as market {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(32) <<UK>>
+    * name : VARCHAR(120) <<UK>>
+    region_summary : VARCHAR(120)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "store_network" as store_network {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(32) <<UK>>
+    * name : VARCHAR(120) <<UK>>
+    store_count_label : VARCHAR(120)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "search_location" as search_location {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(40) <<UK>>
+    * name : VARCHAR(140) <<UK>>
+    * is_regional_roll : BOOLEAN
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "product_category" as product_category {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(40) <<UK>>
+    * name : VARCHAR(120) <<UK>>
+    description : VARCHAR(255)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "product_subcategory" as product_subcategory {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * category_id : BIGINT <<FK,UK1>>
+    * code : VARCHAR(50) <<UK>>
+    * name : VARCHAR(140) <<UK>>
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "time_frame" as time_frame {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(32) <<UK>>
+    * label : VARCHAR(80) <<UK>>
+    * duration_days : SMALLINT
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "data_source" as data_source {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(50) <<UK>>
+    * name : VARCHAR(140) <<UK>>
+    source_summary : VARCHAR(255)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "brand" as brand {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(50) <<UK>>
+    * name : VARCHAR(140) <<UK>>
+    * is_suggested : BOOLEAN
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "business_objective" as business_objective {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * code : VARCHAR(50) <<UK>>
+    * title : VARCHAR(160) <<UK>>
+    * is_suggested : BOOLEAN
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "keyword" as keyword {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * normalized_term : VARCHAR(120) <<UK>>
+    * display_term : VARCHAR(120)
+    * is_suggested : BOOLEAN
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+}
+
+' ==============================================================================
+' 3. DISCOVERY JUNCTION TABLES (10 VERIFIED ER ENTITIES)
+' ==============================================================================
+package "3. Discovery Association / Junction Tables (10 Verified Tables)" {
+  entity "discovery_market" as discovery_market {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **market_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_store_network" as discovery_store_network {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **store_network_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_search_location" as discovery_search_location {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **search_location_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_category" as discovery_category {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **category_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_subcategory [FK Gate]" as discovery_subcategory {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **subcategory_id** : BIGINT <<PK,FK>>
+    --
+    * category_id : BIGINT <<FK>>
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_time_frame" as discovery_time_frame {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **time_frame_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_data_source" as discovery_data_source {
+    * **discovery_id** : BIGINT <<PK,FK>>
+    * **data_source_id** : BIGINT <<PK,FK>>
+    --
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_brand [Open-Ended]" as discovery_brand {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * discovery_id : BIGINT <<FK>>
+    brand_id : BIGINT <<FK,NULL>>
+    custom_brand_name : VARCHAR(140)
+    * source_type : VARCHAR(20) <<CHK>>
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_business_objective [Open-Ended]" as discovery_business_objective {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * discovery_id : BIGINT <<FK>>
+    business_objective_id : BIGINT <<FK,NULL>>
+    custom_objective_text : VARCHAR(240)
+    * source_type : VARCHAR(20) <<CHK>>
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "discovery_keyword [Open-Ended]" as discovery_keyword {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * discovery_id : BIGINT <<FK>>
+    keyword_id : BIGINT <<FK,NULL>>
+    custom_keyword_text : VARCHAR(120)
+    * source_type : VARCHAR(20) <<CHK>>
+    * created_at : TIMESTAMPTZ
+  }
+}
+
+' ==============================================================================
+' 4. ADMIN UPLOAD & MASTER INGESTION (4 PROPOSED EXT. TABLES)
+' ==============================================================================
+package "4. Admin Ingestion — /admin Screen (4 Proposed Ext. Tables)" {
+  entity "admin_upload_session [Ext]" as admin_upload_session {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * file_id : VARCHAR(64) <<UK>>
+    * upload_type : VARCHAR(40) <<CHK>>
+    * file_name : VARCHAR(255)
+    * size_bytes : BIGINT
+    * content_type : VARCHAR(120)
+    * total_chunks : INT
+    * received_chunks : INT
+    * checksum_sha256 : CHAR(64)
+    * status : VARCHAR(20) <<CHK>>
+    record_count : INT
+    storage_uri : VARCHAR(500)
+    * created_by_user_id : BIGINT <<FK>>
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "store [Ext]" as store {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * store_number : VARCHAR(40) <<UK>>
+    * store_name : VARCHAR(180)
+    * store_market_network : VARCHAR(140)
+    upload_session_id : BIGINT <<FK>>
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "sku_master [Ext]" as sku_master {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * sku_code : VARCHAR(80) <<UK>>
+    * sku_name : VARCHAR(220)
+    category_code : VARCHAR(50)
+    subcategory_code : VARCHAR(60)
+    brand_name : VARCHAR(140)
+    pack_size : VARCHAR(80)
+    * attributes : JSONB
+    upload_session_id : BIGINT <<FK>>
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "signal_data_source_mapping [Ext]" as signal_data_source_mapping {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * organization_id : BIGINT
+    * si_no : INT
+    store_number : VARCHAR(40) <<FK,NULL>>
+    store_name : VARCHAR(180)
+    store_market_network : VARCHAR(140)
+    * signal_name : VARCHAR(180)
+    * data_source_name : VARCHAR(180)
+    * data_uploaded : BOOLEAN
+    upload_session_id : BIGINT <<FK>>
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+  }
+}
+
+' ==============================================================================
+' 5. CSG-PIPELINE, OUTBOX & PROMPT REGISTRY (4 PROPOSED EXT. TABLES)
+' ==============================================================================
+package "5. CSG-Pipeline, Outbox & Prompt Registry (4 Proposed Ext. Tables)" {
+  entity "prompt_template_version [Ext]" as prompt_template_version {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * registry_key : VARCHAR(120) <<UK1>>
+    * version : VARCHAR(32) <<UK1>>
+    * stage_id : VARCHAR(40)
+    * storage_uri : VARCHAR(500)
+    * sha256 : CHAR(64)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMPTZ
+  }
+
+  entity "pipeline_run [Ext]" as pipeline_run {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * run_id : VARCHAR(64) <<UK>>
+    * job_id : VARCHAR(64) <<UK>>
+    * discovery_id : BIGINT <<FK>>
+    * status : VARCHAR(20) <<CHK>>
+    * config_version : VARCHAR(32)
+    progress_percent : SMALLINT
+    current_stage : VARCHAR(40)
+    completed_stages : SMALLINT
+    error_code : VARCHAR(64)
+    error_message : VARCHAR(500)
+    * idempotency_key : VARCHAR(128) <<UK>>
+    started_at : TIMESTAMPTZ
+    completed_at : TIMESTAMPTZ
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "pipeline_stage_execution [Ext]" as pipeline_stage_execution {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * run_id : BIGINT <<FK,UK1>>
+    * stage_id : VARCHAR(40) <<UK1>>
+    * stage_order : SMALLINT
+    * status : VARCHAR(20) <<CHK>>
+    provider_used : VARCHAR(60)
+    model_version : VARCHAR(80)
+    prompt_template_id : BIGINT <<FK>>
+    input_sha256 : CHAR(64)
+    output_sha256 : CHAR(64)
+    artifact_uri : VARCHAR(500)
+    confidence_score : NUMERIC(4,3)
+    fallback_reason : VARCHAR(40)
+    repair_attempts : SMALLINT
+    tokens_in : INT
+    tokens_out : INT
+    latency_ms : INT
+    * created_at : TIMESTAMPTZ
+    * updated_at : TIMESTAMPTZ
+  }
+
+  entity "outbox_event [Ext]" as outbox_event {
+    * **id** : BIGINT IDENTITY <<PK>>
+    --
+    * aggregate_type : VARCHAR(40)
+    * aggregate_id : VARCHAR(64)
+    * event_type : VARCHAR(64)
+    * payload : JSONB
+    * status : VARCHAR(20) <<CHK>>
+    * attempt_count : SMALLINT
+    * created_at : TIMESTAMPTZ
+    published_at : TIMESTAMPTZ
+  }
+}
+
+' ==============================================================================
+' RELATIONSHIPS
+' ==============================================================================
+app_user ||--o{ user_session : "authenticates"
+app_user ||--o{ discovery : "created_by / updated_by"
+app_user ||--o{ admin_upload_session : "uploads"
+
+discovery ||--o{ discovery_market : "has"
+market ||--o{ discovery_market : "in"
+
+discovery ||--o{ discovery_store_network : "has"
+store_network ||--o{ discovery_store_network : "in"
+
+discovery ||--o{ discovery_search_location : "has"
+search_location ||--o{ discovery_search_location : "in"
+
+discovery ||--o{ discovery_category : "has"
+product_category ||--o{ discovery_category : "in"
+
+product_category ||--o{ product_subcategory : "contains"
+discovery ||--o{ discovery_subcategory : "has"
+discovery_category ||--o{ discovery_subcategory : "gates (disc,cat)"
+product_subcategory ||--o{ discovery_subcategory : "gates (cat,id)"
+
+discovery ||--o{ discovery_time_frame : "has"
+time_frame ||--o{ discovery_time_frame : "in"
+
+discovery ||--o{ discovery_data_source : "has"
+data_source ||--o{ discovery_data_source : "in"
+
+discovery ||--o{ discovery_brand : "has"
+brand |o--o{ discovery_brand : "suggested"
+
+discovery ||--o{ discovery_business_objective : "has"
+business_objective |o--o{ discovery_business_objective : "suggested"
+
+discovery ||--o{ discovery_keyword : "has"
+keyword |o--o{ discovery_keyword : "suggested"
+
+admin_upload_session ||--o{ store : "loads"
+admin_upload_session ||--o{ sku_master : "loads"
+admin_upload_session ||--o{ signal_data_source_mapping : "loads"
+store |o--o{ signal_data_source_mapping : "scopes (nullable)"
+
+discovery ||--o{ pipeline_run : "executes"
+pipeline_run ||--o{ pipeline_stage_execution : "tracks 5 stages"
+prompt_template_version |o--o{ pipeline_stage_execution : "hydrates"
+pipeline_run ||--o{ outbox_event : "enqueues"
+
+' === Compact Grid Layout Hints (prevents ultra-wide horizontal strip) ===
+market -[hidden]down-> store_network
+store_network -[hidden]down-> search_location
+product_category -[hidden]down-> product_subcategory
+product_subcategory -[hidden]down-> time_frame
+data_source -[hidden]down-> brand
+brand -[hidden]down-> business_objective
+business_objective -[hidden]down-> keyword
+
+discovery_market -[hidden]down-> discovery_store_network
+discovery_store_network -[hidden]down-> discovery_search_location
+discovery_category -[hidden]down-> discovery_subcategory
+discovery_subcategory -[hidden]down-> discovery_time_frame
+discovery_data_source -[hidden]down-> discovery_brand
+discovery_brand -[hidden]down-> discovery_business_objective
+discovery_business_objective -[hidden]down-> discovery_keyword
+
+app_user -[hidden]right-> user_session
+user_session -[hidden]right-> discovery
+
+admin_upload_session -[hidden]right-> store
+store -[hidden]down-> sku_master
+sku_master -[hidden]right-> signal_data_source_mapping
+
+prompt_template_version -[hidden]right-> pipeline_run
+pipeline_run -[hidden]down-> pipeline_stage_execution
+pipeline_stage_execution -[hidden]right-> outbox_event
+
+@enduml
