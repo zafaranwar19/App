@@ -1,34 +1,34 @@
 package com.dairypulse.auth.config;
 
-import com.dairypulse.auth.domain.AuthenticatedPrincipal;
 import com.dairypulse.auth.service.AuthService;
 import com.dairypulse.shared.web.ErrorEnvelope;
-import com.dairypulse.shared.web.GlobalExceptionHandler;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.Arrays;
+import com.dairypulse.shared.web.RequestCorrelationFilter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpCookie;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
+import reactor.core.publisher.Mono;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Resolves the HttpOnly session cookie into an immutable AuthenticatedPrincipal and verifies
- * X-CSRF-Token on state-changing authenticated requests.
+ * Pure non-blocking WebFilter resolving the HttpOnly session cookie via reactive R2DBC
+ * and enforcing X-CSRF-Token on state-changing authenticated requests.
  */
-public class SessionCookieAuthenticationFilter extends OncePerRequestFilter {
+public class SessionCookieAuthenticationFilter implements WebFilter {
 
-    private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+    private static final Set<HttpMethod> SAFE_METHODS = Set.of(
+            HttpMethod.GET, HttpMethod.HEAD, HttpMethod.OPTIONS
+    );
     private static final Set<String> CSRF_EXEMPT_PATHS = Set.of(
             "/api/v1/auth/login",
             "/api/v1/auth/logout"
@@ -49,55 +49,57 @@ public class SessionCookieAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
-        Optional<String> rawToken = extractSessionCookie(request);
-        if (rawToken.isPresent()) {
-            Optional<AuthenticatedPrincipal> principalOpt = authService.resolveSession(rawToken.get());
-            if (principalOpt.isPresent()) {
-                AuthenticatedPrincipal principal = principalOpt.get();
-                if (requiresCsrfCheck(request)) {
-                    String csrfHeader = request.getHeader(authProperties.csrfHeaderName());
-                    if (!authService.verifyCsrfToken(csrfHeader, principal.csrfTokenHash())) {
-                        writeError(response, HttpStatus.FORBIDDEN, "CSRF_INVALID", "Missing or invalid CSRF token.");
-                        return;
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        HttpCookie sessionCookie = exchange.getRequest().getCookies().getFirst(authProperties.sessionCookieName());
+        if (sessionCookie == null || sessionCookie.getValue().isBlank()) {
+            return chain.filter(exchange);
+        }
+
+        return authService.resolveSession(sessionCookie.getValue())
+                .map(java.util.Optional::of)
+                .defaultIfEmpty(java.util.Optional.empty())
+                .flatMap(principalOpt -> {
+                    if (principalOpt.isEmpty()) {
+                        return chain.filter(exchange);
                     }
-                }
-                List<SimpleGrantedAuthority> authorities = List.of(
-                        new SimpleGrantedAuthority("ROLE_" + principal.role())
-                );
-                UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(principal, null, authorities);
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            }
-        }
-        filterChain.doFilter(request, response);
+                    var principal = principalOpt.get();
+                    if (requiresCsrfCheck(exchange)) {
+                        String csrfHeader = exchange.getRequest().getHeaders().getFirst(authProperties.csrfHeaderName());
+                        if (!authService.verifyCsrfToken(csrfHeader, principal.csrfTokenHash())) {
+                            return writeError(
+                                    exchange, objectMapper, HttpStatus.FORBIDDEN,
+                                    "CSRF_INVALID", "Missing or invalid CSRF token."
+                            );
+                        }
+                    }
+                    List<SimpleGrantedAuthority> authorities = List.of(
+                            new SimpleGrantedAuthority("ROLE_" + principal.role())
+                    );
+                    var auth = new UsernamePasswordAuthenticationToken(principal, null, authorities);
+                    return chain.filter(exchange)
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth));
+                });
     }
 
-    private boolean requiresCsrfCheck(HttpServletRequest request) {
-        return !SAFE_METHODS.contains(request.getMethod())
-                && !CSRF_EXEMPT_PATHS.contains(request.getRequestURI());
+    private boolean requiresCsrfCheck(ServerWebExchange exchange) {
+        HttpMethod method = exchange.getRequest().getMethod();
+        String path = exchange.getRequest().getURI().getPath();
+        return !SAFE_METHODS.contains(method) && !CSRF_EXEMPT_PATHS.contains(path);
     }
 
-    private Optional<String> extractSessionCookie(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-            return Optional.empty();
-        }
-        return Arrays.stream(cookies)
-                .filter(c -> authProperties.sessionCookieName().equals(c.getName()))
-                .map(Cookie::getValue)
-                .findFirst();
-    }
-
-    private void writeError(HttpServletResponse response, HttpStatus status, String code, String message)
-            throws IOException {
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ErrorEnvelope envelope = ErrorEnvelope.of(code, message, GlobalExceptionHandler.currentRequestId());
-        objectMapper.writeValue(response.getWriter(), envelope);
+    static Mono<Void> writeError(
+            ServerWebExchange exchange,
+            ObjectMapper objectMapper,
+            HttpStatus status,
+            String code,
+            String message
+    ) {
+        exchange.getResponse().setStatusCode(status);
+        exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        String requestId = RequestCorrelationFilter.requestIdFrom(exchange);
+        byte[] bytes = objectMapper.writeValueAsString(ErrorEnvelope.of(code, message, requestId))
+                .getBytes(StandardCharsets.UTF_8);
+        DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
+        return exchange.getResponse().writeWith(Mono.just(buffer));
     }
 }

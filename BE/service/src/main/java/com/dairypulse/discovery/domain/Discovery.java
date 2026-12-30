@@ -1,63 +1,52 @@
 package com.dairypulse.discovery.domain;
 
-import com.dairypulse.auth.domain.AppUser;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import java.time.Instant;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * Core discovery entity mapped strictly to dairy_farm.discovery (Phase 1 verified ER table).
+ * Core discovery reactive R2DBC entity mapped to dairy_farm.discovery (verified ER table).
  */
-@Entity
 @Table(name = "discovery", schema = "dairy_farm")
 public class Discovery {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "organization_id", nullable = false)
+    @Column("organization_id")
     private Long organizationId;
 
-    @Column(name = "name", nullable = false, length = 120)
+    @Column("name")
     private String name;
 
-    @Column(name = "lifecycle_status", nullable = false, length = 20)
+    @Column("lifecycle_status")
     private String lifecycleStatus;
 
-    @Column(name = "is_draft", nullable = false)
+    @Column("is_draft")
     private boolean draft = true;
 
     @Version
-    @Column(name = "row_version", nullable = false)
+    @Column("row_version")
     private Integer rowVersion;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by_user_id", nullable = false)
-    private AppUser createdBy;
+    @Column("created_by_user_id")
+    private Long createdByUserId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "updated_by_user_id", nullable = false)
-    private AppUser updatedBy;
+    @Column("updated_by_user_id")
+    private Long updatedByUserId;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column("created_at")
     private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column("updated_at")
     private Instant updatedAt;
 
-    @Column(name = "deleted_at")
+    @Column("deleted_at")
     private Instant deletedAt;
 
-    protected Discovery() {
+    public Discovery() {
     }
 
     public Long getId() {
@@ -84,12 +73,12 @@ public class Discovery {
         return rowVersion;
     }
 
-    public AppUser getCreatedBy() {
-        return createdBy;
+    public Long getCreatedByUserId() {
+        return createdByUserId;
     }
 
-    public AppUser getUpdatedBy() {
-        return updatedBy;
+    public Long getUpdatedByUserId() {
+        return updatedByUserId;
     }
 
     public Instant getCreatedAt() {

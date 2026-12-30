@@ -1,59 +1,91 @@
 package com.dairypulse.auth.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.domain.Persistable;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Entity
+/**
+ * Reactive Spring Data R2DBC entity mapped to dairy_farm.user_session.
+ * Implements Persistable<UUID> so caller-generated UUIDs trigger INSERT on creation.
+ */
 @Table(name = "user_session", schema = "dairy_farm")
-public class UserSession {
+public class UserSession implements Persistable<UUID> {
 
     @Id
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private AppUser user;
+    @Column("user_id")
+    private Long userId;
 
-    @Column(name = "session_token_hash", nullable = false, unique = true, length = 64)
+    @Column("session_token_hash")
     private String sessionTokenHash;
 
-    @Column(name = "csrf_token_hash", nullable = false, length = 64)
+    @Column("csrf_token_hash")
     private String csrfTokenHash;
 
-    @Column(name = "expires_at", nullable = false)
+    @Column("expires_at")
     private Instant expiresAt;
 
-    @Column(name = "revoked_at")
+    @Column("revoked_at")
     private Instant revokedAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column("created_at")
     private Instant createdAt;
 
-    protected UserSession() {
-    }
+    @Transient
+    private boolean newEntity;
 
-    public UserSession(UUID id, AppUser user, String sessionTokenHash, String csrfTokenHash, Instant expiresAt) {
+    @PersistenceCreator
+    public UserSession(
+            UUID id,
+            Long userId,
+            String sessionTokenHash,
+            String csrfTokenHash,
+            Instant expiresAt,
+            Instant revokedAt,
+            Instant createdAt
+    ) {
         this.id = id;
-        this.user = user;
+        this.userId = userId;
         this.sessionTokenHash = sessionTokenHash;
         this.csrfTokenHash = csrfTokenHash;
         this.expiresAt = expiresAt;
-        this.createdAt = Instant.now();
+        this.revokedAt = revokedAt;
+        this.createdAt = createdAt;
+        this.newEntity = false;
     }
 
+    public static UserSession createNew(
+            UUID id,
+            Long userId,
+            String sessionTokenHash,
+            String csrfTokenHash,
+            Instant expiresAt
+    ) {
+        UserSession session = new UserSession(
+                id, userId, sessionTokenHash, csrfTokenHash, expiresAt, null, Instant.now()
+        );
+        session.newEntity = true;
+        return session;
+    }
+
+    @Override
     public UUID getId() {
         return id;
     }
 
-    public AppUser getUser() {
-        return user;
+    @Override
+    public boolean isNew() {
+        return newEntity;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public String getSessionTokenHash() {
@@ -80,7 +112,9 @@ public class UserSession {
         return revokedAt == null && expiresAt.isAfter(now);
     }
 
-    public void revoke(Instant now) {
+    public UserSession revoke(Instant now) {
         this.revokedAt = now;
+        this.newEntity = false;
+        return this;
     }
 }

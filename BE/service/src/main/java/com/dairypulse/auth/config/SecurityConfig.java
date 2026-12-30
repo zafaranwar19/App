@@ -1,70 +1,64 @@
 package com.dairypulse.auth.config;
 
 import com.dairypulse.auth.service.AuthService;
-import com.dairypulse.shared.web.ErrorEnvelope;
-import com.dairypulse.shared.web.GlobalExceptionHandler;
-import java.io.IOException;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration
-@EnableWebSecurity
+@EnableWebFluxSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
+    public SecurityWebFilterChain securityWebFilterChain(
+            ServerHttpSecurity http,
             AuthService authService,
             AuthProperties authProperties,
             ObjectMapper objectMapper
-    ) throws Exception {
+    ) {
         SessionCookieAuthenticationFilter sessionFilter =
                 new SessionCookieAuthenticationFilter(authService, authProperties, objectMapper);
 
-        http
-                .cors(Customizer.withDefaults())
+        return http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource(authProperties)))
                 // CSRF is enforced via X-CSRF-Token header check inside SessionCookieAuthenticationFilter
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .httpBasic(basic -> basic.disable())
-                .formLogin(form -> form.disable())
-                .logout(logout -> logout.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
+                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+                .logout(ServerHttpSecurity.LogoutSpec::disable)
+                .authorizeExchange(exchanges -> exchanges
+                        .pathMatchers(
                                 "/actuator/health",
                                 "/actuator/health/**",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/logout"
                         ).permitAll()
-                        .requestMatchers("/api/v1/**").authenticated()
-                        .anyRequest().authenticated()
+                        .pathMatchers("/api/v1/**").authenticated()
+                        .anyExchange().authenticated()
                 )
                 .exceptionHandling(eh -> eh
-                        .authenticationEntryPoint((req, res, ex) -> writeError(
-                                res, objectMapper, HttpStatus.UNAUTHORIZED,
+                        .authenticationEntryPoint((exchange, ex) -> SessionCookieAuthenticationFilter.writeError(
+                                exchange, objectMapper, HttpStatus.UNAUTHORIZED,
                                 "UNAUTHORIZED", "Authentication required."
                         ))
-                        .accessDeniedHandler((req, res, ex) -> writeError(
-                                res, objectMapper, HttpStatus.FORBIDDEN,
+                        .accessDeniedHandler((exchange, ex) -> SessionCookieAuthenticationFilter.writeError(
+                                exchange, objectMapper, HttpStatus.FORBIDDEN,
                                 "FORBIDDEN", "You do not have permission to perform this action."
                         ))
                 )
-                .addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class);
-
-        return http.build();
+                .addFilterAt(sessionFilter, SecurityWebFiltersOrder.AUTHENTICATION)
+                .build();
     }
 
     @Bean
@@ -80,20 +74,5 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/v1/**", config);
         return source;
-    }
-
-    private static void writeError(
-            jakarta.servlet.http.HttpServletResponse response,
-            ObjectMapper objectMapper,
-            HttpStatus status,
-            String code,
-            String message
-    ) throws IOException {
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(
-                response.getWriter(),
-                ErrorEnvelope.of(code, message, GlobalExceptionHandler.currentRequestId())
-        );
     }
 }

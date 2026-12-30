@@ -4,68 +4,96 @@ import com.dairypulse.auth.service.SessionAuthException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.support.WebExchangeBindException;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.ServerWebInputException;
+import reactor.core.publisher.Mono;
 
+/**
+ * Reactive global exception handler converting WebFlux & domain errors into the canonical
+ * JSON ErrorEnvelope without exposing stack traces or internal database details.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorEnvelope> handleValidation(MethodArgumentNotValidException ex) {
-        List<ErrorEnvelope.FieldDetail> details = ex.getBindingResult().getFieldErrors().stream()
+    @ExceptionHandler(WebExchangeBindException.class)
+    public Mono<ResponseEntity<ErrorEnvelope>> handleValidation(
+            WebExchangeBindException ex,
+            ServerWebExchange exchange
+    ) {
+        List<ErrorEnvelope.FieldDetail> details = ex.getFieldErrors().stream()
                 .map(this::toFieldDetail)
                 .toList();
-        return ResponseEntity.badRequest().body(
-                ErrorEnvelope.of("VALIDATION_ERROR", "One or more fields are invalid.", currentRequestId(), details)
-        );
+        return Mono.just(ResponseEntity.badRequest().body(
+                ErrorEnvelope.of(
+                        "VALIDATION_ERROR",
+                        "One or more fields are invalid.",
+                        RequestCorrelationFilter.requestIdFrom(exchange),
+                        details
+                )
+        ));
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorEnvelope> handleUnreadableBody(HttpMessageNotReadableException ex) {
-        return ResponseEntity.badRequest().body(
-                ErrorEnvelope.of("VALIDATION_ERROR", "Request body is missing or malformed JSON.", currentRequestId())
-        );
+    @ExceptionHandler(ServerWebInputException.class)
+    public Mono<ResponseEntity<ErrorEnvelope>> handleUnreadableBody(
+            ServerWebInputException ex,
+            ServerWebExchange exchange
+    ) {
+        return Mono.just(ResponseEntity.badRequest().body(
+                ErrorEnvelope.of(
+                        "VALIDATION_ERROR",
+                        "Request body is missing or malformed JSON.",
+                        RequestCorrelationFilter.requestIdFrom(exchange)
+                )
+        ));
     }
 
     @ExceptionHandler(SessionAuthException.class)
-    public ResponseEntity<ErrorEnvelope> handleAuth(SessionAuthException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(
-                ErrorEnvelope.of(ex.getCode(), ex.getMessage(), currentRequestId())
-        );
+    public Mono<ResponseEntity<ErrorEnvelope>> handleAuth(
+            SessionAuthException ex,
+            ServerWebExchange exchange
+    ) {
+        return Mono.just(ResponseEntity.status(ex.getStatus()).body(
+                ErrorEnvelope.of(ex.getCode(), ex.getMessage(), RequestCorrelationFilter.requestIdFrom(exchange))
+        ));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorEnvelope> handleAccessDenied(AccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
-                ErrorEnvelope.of("FORBIDDEN", "You do not have permission to perform this action.", currentRequestId())
-        );
+    public Mono<ResponseEntity<ErrorEnvelope>> handleAccessDenied(
+            AccessDeniedException ex,
+            ServerWebExchange exchange
+    ) {
+        return Mono.just(ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                ErrorEnvelope.of(
+                        "FORBIDDEN",
+                        "You do not have permission to perform this action.",
+                        RequestCorrelationFilter.requestIdFrom(exchange)
+                )
+        ));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorEnvelope> handleUnexpected(Exception ex) {
-        String requestId = currentRequestId();
+    public Mono<ResponseEntity<ErrorEnvelope>> handleUnexpected(
+            Exception ex,
+            ServerWebExchange exchange
+    ) {
+        String requestId = RequestCorrelationFilter.requestIdFrom(exchange);
         log.error("unhandled_exception requestId={} type={}", requestId, ex.getClass().getSimpleName());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+        return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                 ErrorEnvelope.of("INTERNAL_ERROR", "An unexpected error occurred.", requestId)
-        );
+        ));
     }
 
     private ErrorEnvelope.FieldDetail toFieldDetail(FieldError fe) {
         String message = fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "Invalid value.";
         return new ErrorEnvelope.FieldDetail(fe.getField(), message);
-    }
-
-    public static String currentRequestId() {
-        String id = MDC.get(RequestCorrelationFilter.MDC_REQUEST_ID_KEY);
-        return id != null ? id : "req-unknown";
     }
 }

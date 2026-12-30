@@ -1,59 +1,54 @@
 package com.dairypulse.auth.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.List;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-@Entity
+/**
+ * Reactive Spring Data R2DBC entity mapped to dairy_farm.app_user (verified ER table + auth ext).
+ */
 @Table(name = "app_user", schema = "dairy_farm")
 public class AppUser {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "organization_id", nullable = false)
+    @Column("organization_id")
     private Long organizationId;
 
-    @Column(name = "external_auth_sub", nullable = false, unique = true, length = 255)
+    @Column("external_auth_sub")
     private String externalAuthSub;
 
-    @Column(name = "username", nullable = false, unique = true, length = 128)
+    @Column("username")
     private String username;
 
-    @Column(name = "password_hash", nullable = false, length = 255)
+    @Column("password_hash")
     private String passwordHash;
 
-    @Column(name = "display_name", nullable = false, length = 150)
+    @Column("display_name")
     private String displayName;
 
-    @Column(name = "job_title", length = 120)
+    @Column("job_title")
     private String jobTitle;
 
-    @Column(name = "role", nullable = false, length = 40)
+    @Column("role")
     private String role;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "permissions", nullable = false, columnDefinition = "jsonb")
+    @Column("permissions")
     private List<String> permissions = List.of();
 
-    @Column(name = "is_active", nullable = false)
+    @Column("is_active")
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column("created_at")
     private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @Column("updated_at")
     private Instant updatedAt;
 
-    protected AppUser() {
+    public AppUser() {
     }
 
     public AppUser(

@@ -1,8 +1,8 @@
 # Dairy Pulse — Core Backend Service (`BE/service`)
 
 Phase 1 implementation of the simplified localhost architecture:
-- **Runtime:** Java 25 + Spring Boot `4.1.4` + Gradle `9.4.1` (Virtual Threads enabled)
-- **Database:** Local PostgreSQL 18 (NO Docker) — database `dairy_pulse`, schema `dairy_farm`
+- **Runtime:** Java 25 + Spring Boot `4.1.4` + **Reactive Spring (`Spring WebFlux` on Netty + `Spring Data R2DBC` + `r2dbc-postgresql`)** + Gradle `9.4.1`
+- **Database:** Local PostgreSQL 18 (NO Docker) — database `dairy_pulse`, schema `dairy_farm`. **100% non-blocking R2DBC I/O at runtime** (JDBC is included strictly for startup-only Liquibase migrations; CPU-heavy BCrypt matching runs on `Schedulers.boundedElastic()`).
 - **Migrations:** Liquibase (`db/changelog/db.changelog-master.yaml`, idempotent `MARK_RAN` preconditions)
 - **Logging:** Structured JSON (Logstash format) to console + `./logs/dairy-pulse.log`
 

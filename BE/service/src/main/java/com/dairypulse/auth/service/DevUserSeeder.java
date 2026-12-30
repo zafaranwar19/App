@@ -11,11 +11,12 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 /**
- * Local dev-only user seeder. Password MUST be supplied via DEV_SEED_PASSWORD environment variable;
- * plaintext passwords are never hardcoded in SQL migrations or source code.
+ * Local dev-only user seeder running reactively via R2DBC.
+ * Password MUST be supplied via DEV_SEED_PASSWORD; never stored plaintext in SQL or Git.
  */
 @Component
 @Profile("dev")
@@ -38,7 +39,6 @@ public class DevUserSeeder implements ApplicationRunner {
     }
 
     @Override
-    @Transactional
     public void run(ApplicationArguments args) {
         AuthProperties.DevSeedProperties seed = authProperties.devSeed();
         if (seed == null || !seed.enabled()) {
@@ -48,29 +48,40 @@ public class DevUserSeeder implements ApplicationRunner {
             log.warn("dev_seed_skipped reason=missing_DEV_SEED_PASSWORD");
             return;
         }
-        if (userRepository.existsByUsernameIgnoreCase(seed.username())) {
-            log.info("dev_seed_skipped reason=already_exists username={}", seed.username());
-            return;
-        }
 
-        List<String> permissions = List.of(
-                "DISCOVERY_READ",
-                "DISCOVERY_WRITE",
-                "JOB_SUBMIT",
-                "RESULTS_READ",
-                "ADMIN_UPLOAD"
-        );
-        AppUser user = new AppUser(
-                seed.organizationId(),
-                "local-dev:" + seed.username(),
-                seed.username(),
-                passwordEncoder.encode(seed.password()),
-                seed.displayName(),
-                seed.jobTitle(),
-                seed.role(),
-                permissions
-        );
-        userRepository.save(user);
-        log.info("dev_seed_created username={} role={} orgId={}", seed.username(), seed.role(), seed.organizationId());
+        userRepository.existsByUsernameIgnoreCase(seed.username())
+                .flatMap(exists -> {
+                    if (exists) {
+                        log.info("dev_seed_skipped reason=already_exists username={}", seed.username());
+                        return Mono.empty();
+                    }
+                    return Mono.fromCallable(() -> passwordEncoder.encode(seed.password()))
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .flatMap(hash -> {
+                                List<String> permissions = List.of(
+                                        "DISCOVERY_READ",
+                                        "DISCOVERY_WRITE",
+                                        "JOB_SUBMIT",
+                                        "RESULTS_READ",
+                                        "ADMIN_UPLOAD"
+                                );
+                                AppUser user = new AppUser(
+                                        seed.organizationId(),
+                                        "local-dev:" + seed.username(),
+                                        seed.username(),
+                                        hash,
+                                        seed.displayName(),
+                                        seed.jobTitle(),
+                                        seed.role(),
+                                        permissions
+                                );
+                                return userRepository.save(user);
+                            })
+                            .doOnNext(u -> log.info(
+                                    "dev_seed_created username={} role={} orgId={}",
+                                    u.getUsername(), u.getRole(), u.getOrganizationId()
+                            ));
+                })
+                .block();
     }
 }

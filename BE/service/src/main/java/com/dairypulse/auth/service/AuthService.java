@@ -16,13 +16,18 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
+/**
+ * Fully reactive AuthService backed by Spring Data R2DBC (non-blocking PostgreSQL I/O).
+ * Only CPU-intensive BCrypt matching is offloaded onto Schedulers.boundedElastic().
+ */
 @Service
 public class AuthService {
 
@@ -53,76 +58,84 @@ public class AuthService {
     }
 
     @Transactional
-    public LoginResult login(String rawUsername, String rawPassword) {
+    public Mono<LoginResult> login(String rawUsername, String rawPassword) {
         String username = rawUsername == null ? "" : rawUsername.trim();
-        Optional<AppUser> found = userRepository.findByUsernameIgnoreCaseAndActiveTrue(username);
-        String candidateHash = found.map(AppUser::getPasswordHash).orElse(dummyHash);
-        boolean matches = rawPassword != null && passwordEncoder.matches(rawPassword, candidateHash);
+        return userRepository.findActiveByUsernameIgnoreCase(username)
+                .map(found -> new Candidate(found, found.getPasswordHash()))
+                .defaultIfEmpty(new Candidate(null, dummyHash))
+                .flatMap(candidate -> Mono.fromCallable(() ->
+                                rawPassword != null && passwordEncoder.matches(rawPassword, candidate.hash()))
+                        .subscribeOn(Schedulers.boundedElastic())
+                        .flatMap(matches -> {
+                            if (candidate.user() == null || !matches) {
+                                return Mono.error(new SessionAuthException(
+                                        HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", GENERIC_AUTH_FAILURE
+                                ));
+                            }
+                            AppUser user = candidate.user();
+                            String rawSessionToken = generateRandomToken(32);
+                            String rawCsrfToken = generateRandomToken(24);
+                            Instant expiresAt = Instant.now().plus(authProperties.sessionTtlHours(), ChronoUnit.HOURS);
 
-        if (found.isEmpty() || !matches) {
-            throw new SessionAuthException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", GENERIC_AUTH_FAILURE);
-        }
-
-        AppUser user = found.get();
-        String rawSessionToken = generateRandomToken(32);
-        String rawCsrfToken = generateRandomToken(24);
-        Instant expiresAt = Instant.now().plus(authProperties.sessionTtlHours(), ChronoUnit.HOURS);
-
-        UserSession session = new UserSession(
-                UUID.randomUUID(),
-                user,
-                sha256Hex(rawSessionToken),
-                sha256Hex(rawCsrfToken),
-                expiresAt
-        );
-        sessionRepository.save(session);
-
-        return new LoginResult(rawSessionToken, toSessionResponse(user, expiresAt, rawCsrfToken));
+                            UserSession session = UserSession.createNew(
+                                    UUID.randomUUID(),
+                                    user.getId(),
+                                    sha256Hex(rawSessionToken),
+                                    sha256Hex(rawCsrfToken),
+                                    expiresAt
+                            );
+                            return sessionRepository.save(session)
+                                    .map(saved -> new LoginResult(
+                                            rawSessionToken,
+                                            toSessionResponse(user, saved.getExpiresAt(), rawCsrfToken)
+                                    ));
+                        }));
     }
 
-    @Transactional(readOnly = true)
-    public Optional<AuthenticatedPrincipal> resolveSession(String rawSessionToken) {
+    public Mono<AuthenticatedPrincipal> resolveSession(String rawSessionToken) {
         if (rawSessionToken == null || rawSessionToken.isBlank()) {
-            return Optional.empty();
+            return Mono.empty();
         }
-        String tokenHash = sha256Hex(rawSessionToken);
         Instant now = Instant.now();
-        return sessionRepository.findBySessionTokenHashWithUser(tokenHash)
-                .filter(s -> s.isValidAt(now) && s.getUser().isActive())
-                .map(s -> new AuthenticatedPrincipal(
-                        s.getId(),
-                        s.getUser().getId(),
-                        s.getUser().getOrganizationId(),
-                        s.getUser().getUsername(),
-                        s.getUser().getDisplayName(),
-                        s.getUser().getRole(),
-                        s.getUser().getPermissions(),
-                        s.getCsrfTokenHash()
-                ));
+        return sessionRepository.findBySessionTokenHash(sha256Hex(rawSessionToken))
+                .filter(s -> s.isValidAt(now))
+                .flatMap(s -> userRepository.findById(s.getUserId())
+                        .filter(AppUser::isActive)
+                        .map(u -> new AuthenticatedPrincipal(
+                                s.getId(),
+                                u.getId(),
+                                u.getOrganizationId(),
+                                u.getUsername(),
+                                u.getDisplayName(),
+                                u.getRole(),
+                                u.getPermissions(),
+                                s.getCsrfTokenHash()
+                        )));
     }
 
-    @Transactional(readOnly = true)
-    public SessionResponse getActiveSessionResponse(AuthenticatedPrincipal principal) {
-        UserSession session = sessionRepository.findById(principal.sessionId())
-                .filter(s -> s.isValidAt(Instant.now()))
-                .orElseThrow(() -> new SessionAuthException(
+    public Mono<SessionResponse> getActiveSessionResponse(AuthenticatedPrincipal principal) {
+        Instant now = Instant.now();
+        return sessionRepository.findById(principal.sessionId())
+                .filter(s -> s.isValidAt(now))
+                .switchIfEmpty(Mono.error(new SessionAuthException(
                         HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Session is missing or expired."
-                ));
-        AppUser user = userRepository.findById(principal.userId())
-                .filter(AppUser::isActive)
-                .orElseThrow(() -> new SessionAuthException(
-                        HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Session is missing or expired."
-                ));
-        return toSessionResponse(user, session.getExpiresAt(), null);
+                )))
+                .flatMap(s -> userRepository.findById(principal.userId())
+                        .filter(AppUser::isActive)
+                        .switchIfEmpty(Mono.error(new SessionAuthException(
+                                HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Session is missing or expired."
+                        )))
+                        .map(u -> toSessionResponse(u, s.getExpiresAt(), null)));
     }
 
     @Transactional
-    public void logout(String rawSessionToken) {
+    public Mono<Void> logout(String rawSessionToken) {
         if (rawSessionToken == null || rawSessionToken.isBlank()) {
-            return;
+            return Mono.empty();
         }
-        sessionRepository.findBySessionTokenHashWithUser(sha256Hex(rawSessionToken))
-                .ifPresent(s -> s.revoke(Instant.now()));
+        return sessionRepository.findBySessionTokenHash(sha256Hex(rawSessionToken))
+                .flatMap(s -> sessionRepository.save(s.revoke(Instant.now())))
+                .then();
     }
 
     public boolean verifyCsrfToken(String presentedToken, String expectedHash) {
@@ -158,5 +171,8 @@ public class AuthService {
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 unavailable", ex);
         }
+    }
+
+    private record Candidate(AppUser user, String hash) {
     }
 }

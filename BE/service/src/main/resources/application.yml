@@ -1,22 +1,20 @@
 spring:
   application:
     name: dairy-pulse-service
-  threads:
-    virtual:
-      enabled: true
+  # Non-blocking runtime database connection pool (Spring Data R2DBC -> PostgreSQL)
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/dairy_pulse?schema=dairy_farm}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    pool:
+      initial-size: 2
+      max-size: 16
+  # Startup-only JDBC datasource used exclusively by Liquibase migrations
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/dairy_pulse?currentSchema=dairy_farm}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:}
     driver-class-name: org.postgresql.Driver
-  jpa:
-    open-in-view: false
-    hibernate:
-      ddl-auto: validate
-    properties:
-      hibernate:
-        default_schema: ${DB_SCHEMA:dairy_farm}
-        format_sql: false
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
@@ -25,10 +23,6 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
-  error:
-    include-stacktrace: never
-    include-message: never
-    include-binding-errors: never
 
 management:
   endpoints:
